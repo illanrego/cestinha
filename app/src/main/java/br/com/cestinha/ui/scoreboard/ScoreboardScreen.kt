@@ -5,6 +5,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -40,6 +41,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -147,19 +149,32 @@ private fun ScoreboardHeader(selected: LocalDate, today: LocalDate, onDateSelect
             (-3L..3L).forEach { offset ->
                 val date = today.plusDays(offset)
                 val selectedPill = date == selected
+                val todayPill = date == today
                 val accessibility = date.format(DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.FULL).withLocale(locale))
+                val selectedLabel = stringResource(R.string.selected_state)
+                val shape = RoundedCornerShape(18.dp)
                 Column(
                     Modifier
                         .heightIn(min = 52.dp)
-                        .clip(RoundedCornerShape(18.dp))
+                        .clip(shape)
                         .background(if (selectedPill) Accent else Surface)
+                        .then(if (todayPill && !selectedPill) Modifier.border(1.dp, Accent.copy(alpha = 0.65f), shape) else Modifier)
                         .clickable { onDateSelected(date) }
-                        .semantics { contentDescription = accessibility }
+                        .semantics {
+                            contentDescription = accessibility
+                            if (selectedPill) stateDescription = selectedLabel
+                        }
                         .padding(horizontal = 15.dp, vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Text(date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale).removeSuffix("."), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                    Text(date.dayOfMonth.toString(), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    val ink = if (selectedPill) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                    Text(
+                        date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale).removeSuffix("."),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (selectedPill) ink else if (todayPill) Accent else TextMuted,
+                    )
+                    Text(date.dayOfMonth.toString(), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = ink)
                 }
             }
         }

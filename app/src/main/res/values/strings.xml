@@ -62,6 +62,7 @@
     <string name="versus">vs</string>
     <string name="at">@</string>
     <string name="jersey_number">#%s</string>
+    <string name="selected_state">selecionado</string>
     <string name="player_meta">%1$s · %2$s · %3$s</string>
     <string name="detail_stats">FG %1$s · 3PT %2$s · FT %3$s · STL %4$s · BLK %5$s · TO %6$s · PF %7$s · +/− %8$s</string>
     <string name="attendance">Público</string>

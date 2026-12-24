@@ -1,6 +1,9 @@
 package br.com.cestinha.ui.nav
 
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelStore
@@ -28,8 +31,17 @@ class AppNav(private val savedState: SavedStateHandle) : ViewModel() {
     val isRoot: Boolean get() = _entries.size == 1
 
     var selectedDate: LocalDate
-        get() = LocalDate.parse(savedState["selectedDate"] ?: nbaDay().toString())
-        set(value) { savedState["selectedDate"] = value.toString() }
+        get() = selectedDateState
+        set(value) {
+            selectedDateState = value
+            savedState["selectedDate"] = value.toString()
+        }
+
+    // Snapshot state, not a SavedStateHandle read: the day strip must recompose as soon as a
+    // pill is tapped, before the new day's games arrive.
+    private var selectedDateState by mutableStateOf(
+        savedState.get<String>("selectedDate")?.let(LocalDate::parse) ?: nbaDay()
+    )
 
     init {
         val routes = savedState.get<List<String>>("routes").orEmpty()

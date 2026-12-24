@@ -23,6 +23,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -57,16 +60,27 @@ fun Team.color(): Color = Color(0xFF000000 or normalizedTeamColor(color).toLong(
 
 @Composable
 fun TeamLogo(team: Team, size: Dp, modifier: Modifier = Modifier) {
+    // One or the other: the monogram only stands in while there is no logo, it is loading or it
+    // failed. Team crests are transparent PNGs, so a monogram left underneath shows through.
+    var showFallback by remember(team.logo) { mutableStateOf(team.logo.isNullOrBlank()) }
     Box(
-        modifier = modifier.size(size).clip(CircleShape).background(team.color().copy(alpha = 0.3f)),
+        modifier = modifier
+            .size(size)
+            .clip(CircleShape)
+            .then(if (showFallback) Modifier.background(team.color().copy(alpha = 0.3f)) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
-        Text(team.abbreviation.take(3), fontSize = (size.value * 0.25f).coerceAtLeast(12f).sp, fontWeight = FontWeight.Bold)
-        if (team.logo != null) {
+        if (showFallback) {
+            Text(team.abbreviation.take(3), fontSize = (size.value * 0.25f).coerceAtLeast(12f).sp, fontWeight = FontWeight.Bold)
+        }
+        team.logo?.takeIf { it.isNotBlank() }?.let { url ->
             AsyncImage(
-                model = team.logo,
+                model = url,
                 contentDescription = team.displayName,
                 contentScale = ContentScale.Fit,
+                onLoading = { showFallback = true },
+                onSuccess = { showFallback = false },
+                onError = { showFallback = true },
                 modifier = Modifier.size(size),
             )
         }

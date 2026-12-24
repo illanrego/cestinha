@@ -15,6 +15,7 @@ interface NbaRepositoryContract {
     suspend fun teams(): Fetched<List<Team>>
     suspend fun roster(abbreviation: String): Fetched<Roster>
     suspend fun schedule(abbreviation: String): Fetched<TeamSchedule>
+    suspend fun standings(): Fetched<Standings>
 }
 
 class NbaRepository(
@@ -59,6 +60,12 @@ class NbaRepository(
             })
         }))
     }
+
+    override suspend fun standings(): Fetched<Standings> = cached(
+        key = "/standings",
+        network = source::standings,
+        parse = source::parseStandings,
+    )
 
     private suspend fun <T> cached(
         key: String,

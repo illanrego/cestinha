@@ -62,11 +62,49 @@ class NbaRepositoryTest {
         val repository = NbaRepository(source, temporaryFolder.newFolder("cache"))
         assertTrue(runCatching { repository.scoreboard("20261223") }.isFailure)
     }
+
+    @Test fun `standings network response is parsed and cached`() = runBlocking {
+        val source = FakeSource(parser).also { it.standingsRaw = fixture("standings.json") }
+        val cache = temporaryFolder.newFolder("standings-cache")
+        val result = NbaRepository(source, cache).standings()
+        assertEquals(Origin.NETWORK, result.origin)
+        assertEquals(30, result.data.conferences.sumOf { it.entries.size })
+        assertEquals(2, cache.listFiles()?.size)
+    }
+
+    @Test fun `cold standings load uses cache on connection failure`() = runBlocking {
+        val cache = temporaryFolder.newFolder("cold-standings")
+        val warmSource = FakeSource(parser).also { it.standingsRaw = fixture("standings.json") }
+        NbaRepository(warmSource, cache).standings()
+        val coldSource = FakeSource(parser).also {
+            it.standingsRaw = fixture("standings.json")
+            it.failure = IOException("offline")
+        }
+        val cached = NbaRepository(coldSource, cache).standings()
+        assertEquals(Origin.CACHE, cached.origin)
+        assertEquals(FallbackReason.CONNECTION, cached.fallbackReason)
+        assertEquals(1234L, cached.fetchedAtEpochMs)
+        assertEquals(2, cached.data.conferences.size)
+    }
+
+    @Test fun `standings HTTP error falls back as response failure`() = runBlocking {
+        val source = FakeSource(parser).also { it.standingsRaw = fixture("standings.json") }
+        val repository = NbaRepository(source, temporaryFolder.newFolder("http-standings"))
+        repository.standings()
+        source.failure = HttpStatusException(503)
+        val cached = repository.standings()
+        assertEquals(Origin.CACHE, cached.origin)
+        assertEquals(FallbackReason.RESPONSE, cached.fallbackReason)
+        assertEquals(30, cached.data.conferences.sumOf { it.entries.size })
+    }
+
+    private fun fixture(name: String): String = checkNotNull(javaClass.classLoader?.getResource("fixtures/$name")).readText()
 }
 
 private class FakeSource(private val parser: EspnParser) : NbaSource {
     var failure: Throwable? = null
     var raw: String = "{\"events\":[]}"
+    var standingsRaw: String = "{\"children\":[]}"
     override suspend fun scoreboard(dayKey: String): Fetched<Scoreboard> {
         failure?.let { throw it }
         return Fetched(Scoreboard(emptyList()), Origin.NETWORK, 1234L, raw)
@@ -75,9 +113,14 @@ private class FakeSource(private val parser: EspnParser) : NbaSource {
     override suspend fun teams(): Fetched<List<Team>> = error("unused")
     override suspend fun roster(abbreviation: String): Fetched<Roster> = error("unused")
     override suspend fun schedule(abbreviation: String): Fetched<TeamSchedule> = error("unused")
+    override suspend fun standings(): Fetched<Standings> {
+        failure?.let { throw it }
+        return Fetched(parser.standings(standingsRaw), Origin.NETWORK, 1234L, standingsRaw)
+    }
     override fun parseScoreboard(raw: String) = parser.scoreboard(raw)
     override fun parseGameDetail(raw: String) = parser.detail(raw)
     override fun parseTeams(raw: String) = parser.teams(raw)
     override fun parseRoster(raw: String) = parser.roster(raw)
     override fun parseSchedule(raw: String, abbreviation: String) = parser.schedule(raw, abbreviation)
+    override fun parseStandings(raw: String) = parser.standings(raw)
 }

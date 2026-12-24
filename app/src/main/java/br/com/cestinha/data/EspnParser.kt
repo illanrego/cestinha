@@ -13,6 +13,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlin.math.floor
 
 class EspnParser(
     private val json: Json = Json { ignoreUnknownKeys = true; coerceInputValues = true },
@@ -131,6 +132,55 @@ class EspnParser(
         return TeamSchedule(abbreviation, root.array("events").mapNotNull { event(it.obj(), summary = false) })
     }
 
+    fun standings(raw: String): Standings {
+        val root = root(raw)
+        val children = root["children"] as? JsonArray ?: error("Standings has no conferences")
+        val conferences = children.mapNotNull { item ->
+            val conference = item as? JsonObject ?: return@mapNotNull null
+            val entries = conference.obj("standings").array("entries").mapNotNull { entryItem ->
+                standingEntry(entryItem as? JsonObject ?: return@mapNotNull null)
+            }
+            val seedCounts = entries.groupingBy(StandingEntry::seed).eachCount()
+            ConferenceStandings(
+                name = conference.string("name"),
+                abbreviation = conference.string("abbreviation"),
+                entries = entries.filter { it.seed in 1..15 && seedCounts[it.seed] == 1 }.sortedBy(StandingEntry::seed),
+            )
+        }
+        return Standings(root.obj("season").nullableString("displayName"), conferences)
+    }
+
+    private fun standingEntry(obj: JsonObject): StandingEntry? {
+        val stats = obj.array("stats").mapNotNull { element ->
+            val stat = element as? JsonObject ?: return@mapNotNull null
+            stat.nullableString("name")?.let { it to stat }
+        }.toMap()
+        val seed = integralStat(stats["playoffSeed"]) ?: return null
+        if (seed !in 1..15) return null
+        val wins = integralStat(stats["wins"]) ?: 0
+        val losses = integralStat(stats["losses"]) ?: 0
+        fun display(name: String): String = stats[name]?.nullableString("displayValue").orEmpty()
+        val team = team(obj.obj("team"))
+        if (team.id.isBlank() || team.abbreviation.isBlank()) return null
+        return StandingEntry(
+            seed = seed,
+            team = team,
+            wins = wins,
+            losses = losses,
+            winPct = formatWinPercentage(wins, losses),
+            gamesBehind = formatGamesBehind(display("gamesBehind")),
+            streak = display("streak"),
+            lastTen = display("Last Ten Games"),
+            pointsFor = display("avgPointsFor"),
+            pointsAgainst = display("avgPointsAgainst"),
+            differential = display("differential"),
+        )
+    }
+
+    private fun integralStat(stat: JsonObject?): Int? =
+        parseIntegralNumber(stat?.element("value")?.primitive()?.contentOrNull)
+            ?: parseIntegralNumber(stat?.nullableString("displayValue"))
+
     private fun event(obj: JsonObject, summary: Boolean): Game? {
         val competition = obj.array("competitions").firstOrNull()?.obj() ?: return null
         val startText = obj.nullableString("date") ?: competition.nullableString("date") ?: return null
@@ -191,7 +241,7 @@ class EspnParser(
         )
     }
 
-    private fun team(obj: JsonObject): Team {
+    internal fun team(obj: JsonObject): Team {
         val display = obj.string("displayName")
         val name = obj.string("name", display.substringAfterLast(' ', display))
         return Team(
@@ -216,6 +266,13 @@ class EspnParser(
     }
 
     private fun root(raw: String): JsonObject = json.parseToJsonElement(raw).jsonObject
+}
+
+internal fun parseIntegralNumber(raw: String?): Int? {
+    val value = raw?.trim()?.takeIf(String::isNotEmpty) ?: return null
+    val number = value.toDoubleOrNull() ?: return null
+    if (!number.isFinite() || number < 0.0 || number > Int.MAX_VALUE || floor(number) != number) return null
+    return number.toInt()
 }
 
 private fun JsonObject.element(key: String): JsonElement? = this[key]

@@ -15,7 +15,9 @@ import java.util.UUID
 
 sealed interface Screen {
     data object Games : Screen
+    data object Tabela : Screen
     data object Teams : Screen
+    data object Bracket : Screen
     data class Game(val eventId: String) : Screen
     data class TeamDetail(val abbreviation: String, val team: Team? = null) : Screen
 }
@@ -45,7 +47,7 @@ class AppNav(private val savedState: SavedStateHandle) : ViewModel() {
 
     init {
         val routes = savedState.get<List<String>>("routes").orEmpty()
-        if (routes.isEmpty()) _entries += NavEntry(Screen.Games) else routes.mapNotNullTo(_entries) { decode(it) }
+        if (routes.isEmpty()) _entries += NavEntry(Screen.Games) else routes.mapNotNullTo(_entries) { decodeScreen(it)?.let(::NavEntry) }
         if (_entries.isEmpty()) _entries += NavEntry(Screen.Games)
     }
 
@@ -65,20 +67,26 @@ class AppNav(private val savedState: SavedStateHandle) : ViewModel() {
         persist()
     }
 
-    private fun persist() { savedState["routes"] = _entries.map { encode(it.screen) } }
-    private fun encode(screen: Screen): String = when (screen) {
-        Screen.Games -> "games"
-        Screen.Teams -> "teams"
-        is Screen.Game -> "game:${screen.eventId}"
-        is Screen.TeamDetail -> "team:${screen.abbreviation}"
-    }
-    private fun decode(value: String): NavEntry? = when {
-        value == "games" -> NavEntry(Screen.Games)
-        value == "teams" -> NavEntry(Screen.Teams)
-        value.startsWith("game:") -> NavEntry(Screen.Game(value.substringAfter(':')))
-        value.startsWith("team:") -> NavEntry(Screen.TeamDetail(value.substringAfter(':')))
-        else -> null
-    }
+    private fun persist() { savedState["routes"] = _entries.map { encodeScreen(it.screen) } }
 
     override fun onCleared() { _entries.forEach(NavEntry::clear) }
 }
+
+fun encodeScreen(screen: Screen): String = when (screen) {
+        Screen.Games -> "games"
+        Screen.Tabela -> "tabela"
+        Screen.Teams -> "teams"
+        Screen.Bracket -> "bracket"
+        is Screen.Game -> "game:${screen.eventId}"
+        is Screen.TeamDetail -> "team:${screen.abbreviation}"
+    }
+
+fun decodeScreen(value: String): Screen? = when {
+        value == "games" -> Screen.Games
+        value == "tabela" -> Screen.Tabela
+        value == "teams" -> Screen.Teams
+        value == "bracket" -> Screen.Bracket
+        value.startsWith("game:") && value.substringAfter(':').isNotBlank() -> Screen.Game(value.substringAfter(':'))
+        value.startsWith("team:") && value.substringAfter(':').isNotBlank() -> Screen.TeamDetail(value.substringAfter(':'))
+        else -> null
+    }

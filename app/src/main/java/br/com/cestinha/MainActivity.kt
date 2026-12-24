@@ -9,11 +9,14 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -25,11 +28,17 @@ import br.com.cestinha.ui.nav.AppNav
 import br.com.cestinha.ui.nav.Screen
 import br.com.cestinha.ui.scoreboard.ScoreboardScreen
 import br.com.cestinha.ui.scoreboard.ScoreboardViewModel
+import br.com.cestinha.ui.standings.BracketScreen
+import br.com.cestinha.ui.standings.BracketViewModel
+import br.com.cestinha.ui.standings.TabelaScreen
+import br.com.cestinha.ui.standings.TabelaViewModel
 import br.com.cestinha.ui.teams.TeamScreen
 import br.com.cestinha.ui.teams.TeamViewModel
 import br.com.cestinha.ui.teams.TeamsScreen
 import br.com.cestinha.ui.teams.TeamsViewModel
 import br.com.cestinha.ui.theme.CestinhaTheme
+import br.com.cestinha.ui.theme.Accent
+import br.com.cestinha.ui.theme.TextMuted
 import java.time.format.DateTimeFormatter
 
 class MainActivity : ComponentActivity() {
@@ -51,9 +60,11 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun CestinhaContent(nav: AppNav, container: AppContainer) {
     val entry = nav.current
+    val stateHolder = rememberSaveableStateHolder()
     BackHandler(enabled = !nav.isRoot) { nav.pop() }
-    when (val screen = entry.screen) {
-        Screen.Games, Screen.Teams -> Scaffold(bottomBar = { BottomBar(screen, nav::switchRoot) }) { padding ->
+    stateHolder.SaveableStateProvider(entry.id) {
+        when (val screen = entry.screen) {
+        Screen.Games, Screen.Tabela, Screen.Teams -> Scaffold(bottomBar = { BottomBar(screen, nav::switchRoot) }) { padding ->
             when (screen) {
                 Screen.Games -> {
                     val model: ScoreboardViewModel = viewModel(viewModelStoreOwner = entry, key = "scoreboard-${entry.id}") {
@@ -74,8 +85,25 @@ private fun CestinhaContent(nav: AppNav, container: AppContainer) {
                     val model: TeamsViewModel = viewModel(viewModelStoreOwner = entry, key = "teams-${entry.id}") { TeamsViewModel(container.repository) }
                     TeamsScreen(model, onTeam = { nav.push(Screen.TeamDetail(it.abbreviation, it)) }, modifier = Modifier.padding(padding))
                 }
+                Screen.Tabela -> {
+                    val model: TabelaViewModel = viewModel(viewModelStoreOwner = entry, key = "standings-${entry.id}") {
+                        TabelaViewModel(container.repository)
+                    }
+                    TabelaScreen(
+                        viewModel = model,
+                        onBracket = { nav.push(Screen.Bracket) },
+                        onTeam = { nav.push(Screen.TeamDetail(it.abbreviation, it)) },
+                        modifier = Modifier.padding(padding),
+                    )
+                }
                 else -> Unit
             }
+        }
+        Screen.Bracket -> {
+            val model: BracketViewModel = viewModel(viewModelStoreOwner = entry, key = "bracket-${entry.id}") {
+                BracketViewModel(container.repository)
+            }
+            BracketScreen(model, onBack = { nav.pop() })
         }
         is Screen.Game -> {
             val model: GameViewModel = viewModel(viewModelStoreOwner = entry, key = "game-${entry.id}") { GameViewModel(container.repository, screen.eventId) }
@@ -86,23 +114,40 @@ private fun CestinhaContent(nav: AppNav, container: AppContainer) {
             val model: TeamViewModel = viewModel(viewModelStoreOwner = entry, key = "team-${entry.id}") { TeamViewModel(container.repository, team) }
             TeamScreen(model, onBack = { nav.pop() }, onGame = { nav.push(Screen.Game(it)) })
         }
+        }
     }
 }
 
 @Composable
 private fun BottomBar(current: Screen, switch: (Screen) -> Unit) {
+    val colors = NavigationBarItemDefaults.colors(
+        selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+        selectedTextColor = Accent,
+        indicatorColor = Accent,
+        unselectedIconColor = TextMuted,
+        unselectedTextColor = TextMuted,
+    )
     NavigationBar {
         NavigationBarItem(
             selected = current == Screen.Games,
             onClick = { if (current != Screen.Games) switch(Screen.Games) },
             icon = { Icon(AppIcons.Basketball, null) },
             label = { Text(stringResource(R.string.games)) },
+            colors = colors,
+        )
+        NavigationBarItem(
+            selected = current == Screen.Tabela,
+            onClick = { if (current != Screen.Tabela) switch(Screen.Tabela) },
+            icon = { Icon(AppIcons.Standings, null) },
+            label = { Text(stringResource(R.string.standings)) },
+            colors = colors,
         )
         NavigationBarItem(
             selected = current == Screen.Teams,
             onClick = { if (current != Screen.Teams) switch(Screen.Teams) },
             icon = { Icon(AppIcons.Teams, null) },
             label = { Text(stringResource(R.string.teams)) },
+            colors = colors,
         )
     }
 }

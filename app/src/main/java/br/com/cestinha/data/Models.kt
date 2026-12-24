@@ -118,6 +118,88 @@ data class Roster(val players: List<RosterPlayer>, val coach: String?)
 
 data class TeamSchedule(val teamAbbreviation: String, val games: List<Game>)
 
+data class Standings(
+    val season: String?,
+    val conferences: List<ConferenceStandings>,
+)
+
+data class ConferenceStandings(
+    val name: String,
+    val abbreviation: String,
+    val entries: List<StandingEntry>,
+)
+
+data class StandingEntry(
+    val seed: Int,
+    val team: Team,
+    val wins: Int,
+    val losses: Int,
+    val winPct: String,
+    val gamesBehind: String,
+    val streak: String,
+    val lastTen: String,
+    val pointsFor: String,
+    val pointsAgainst: String,
+    val differential: String,
+)
+
+enum class PlayoffZone { PLAYOFFS, PLAY_IN, OUT }
+
+fun playoffZone(seed: Int): PlayoffZone = when (seed) {
+    in 1..6 -> PlayoffZone.PLAYOFFS
+    in 7..10 -> PlayoffZone.PLAY_IN
+    else -> PlayoffZone.OUT
+}
+
+fun formatWinPercentage(wins: Int, losses: Int): String {
+    val total = wins + losses
+    if (total == 0) return "—"
+    return String.format(Locale("pt", "BR"), "%.1f%%", wins.toDouble() * 100.0 / total)
+}
+
+fun formatGamesBehind(value: String?): String = value
+    ?.trim()
+    ?.takeIf { it.isNotEmpty() && it != "-" }
+    ?.replace('.', ',')
+    ?: "—"
+
+enum class BracketSlotSource { CURRENT_SEED, LOSER_SEVEN_EIGHT, WINNER_NINE_TEN }
+
+data class BracketSlot(
+    val seed: Int? = null,
+    val entry: StandingEntry? = null,
+    val source: BracketSlotSource = BracketSlotSource.CURRENT_SEED,
+)
+
+data class BracketMatchup(val first: BracketSlot, val second: BracketSlot)
+
+data class BracketMatchups(
+    val playIn: List<BracketMatchup>,
+    val firstRound: List<BracketMatchup>,
+)
+
+fun bracketMatchups(entries: List<StandingEntry>): BracketMatchups? {
+    val required = entries.filter { it.seed in 1..10 }.groupBy(StandingEntry::seed)
+    if ((1..10).any { required[it]?.size != 1 }) return null
+    fun current(seed: Int) = BracketSlot(seed, required.getValue(seed).single())
+    return BracketMatchups(
+        playIn = listOf(
+            BracketMatchup(current(7), current(8)),
+            BracketMatchup(current(9), current(10)),
+            BracketMatchup(
+                BracketSlot(source = BracketSlotSource.LOSER_SEVEN_EIGHT),
+                BracketSlot(source = BracketSlotSource.WINNER_NINE_TEN),
+            ),
+        ),
+        firstRound = listOf(
+            BracketMatchup(current(1), current(8)),
+            BracketMatchup(current(4), current(5)),
+            BracketMatchup(current(2), current(7)),
+            BracketMatchup(current(3), current(6)),
+        ),
+    )
+}
+
 fun parseEspnInstant(value: String): Instant = java.time.OffsetDateTime.parse(value).toInstant()
 
 private val nbaZone = ZoneId.of("America/New_York")

@@ -6,10 +6,12 @@ interface NbaSource {
     suspend fun teams(): Fetched<List<Team>>
     suspend fun roster(abbreviation: String): Fetched<Roster>
     suspend fun schedule(abbreviation: String): Fetched<TeamSchedule>
+    suspend fun standings(): Fetched<Standings>
 
     fun parseScoreboard(raw: String): Scoreboard
     fun parseGameDetail(raw: String): GameDetail
     fun parseTeams(raw: String): List<Team>
     fun parseRoster(raw: String): Roster
     fun parseSchedule(raw: String, abbreviation: String): TeamSchedule
+    fun parseStandings(raw: String): Standings
 }

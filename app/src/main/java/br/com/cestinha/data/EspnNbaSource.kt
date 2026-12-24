@@ -26,22 +26,30 @@ class EspnNbaSource(
     override suspend fun teams() = fetch("teams", emptyMap(), parser::teams)
     override suspend fun roster(abbreviation: String) = fetch("teams/${abbreviation.lowercase()}/roster", emptyMap(), parser::roster)
     override suspend fun schedule(abbreviation: String) = fetch("teams/${abbreviation.lowercase()}/schedule", emptyMap()) { parser.schedule(it, abbreviation) }
+    override suspend fun standings() = fetchUrl(STANDINGS_URL.toHttpUrl(), parser::standings)
 
     override fun parseScoreboard(raw: String) = parser.scoreboard(raw)
     override fun parseGameDetail(raw: String) = parser.detail(raw)
     override fun parseTeams(raw: String) = parser.teams(raw)
     override fun parseRoster(raw: String) = parser.roster(raw)
     override fun parseSchedule(raw: String, abbreviation: String) = parser.schedule(raw, abbreviation)
+    override fun parseStandings(raw: String) = parser.standings(raw)
 
     private suspend fun <T> fetch(path: String, query: Map<String, String>, parse: (String) -> T): Fetched<T> {
         val url = base.newBuilder().addPathSegments(path).apply {
             query.forEach { (name, value) -> addQueryParameter(name, value) }
         }.build()
+        return fetchUrl(url, parse)
+    }
+
+    private suspend fun <T> fetchUrl(url: okhttp3.HttpUrl, parse: (String) -> T): Fetched<T> {
         val request = Request.Builder().url(url).header("User-Agent", "Cestinha/0.1 Android").build()
         val body = client.newCall(request).awaitBody()
         return Fetched(parse(body), Origin.NETWORK, nowEpochMs(), body)
     }
 }
+
+const val STANDINGS_URL = "https://site.web.api.espn.com/apis/v2/sports/basketball/nba/standings"
 
 private suspend fun Call.awaitBody(): String = suspendCancellableCoroutine { continuation ->
     continuation.invokeOnCancellation { cancel() }

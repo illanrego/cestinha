@@ -33,6 +33,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -59,7 +60,7 @@ import java.util.Locale
 fun Team.color(): Color = Color(0xFF000000 or normalizedTeamColor(color).toLong())
 
 @Composable
-fun TeamLogo(team: Team, size: Dp, modifier: Modifier = Modifier) {
+fun TeamLogo(team: Team, size: Dp, modifier: Modifier = Modifier, contentDescription: String? = team.displayName) {
     // One or the other: the monogram only stands in while there is no logo, it is loading or it
     // failed. Team crests are transparent PNGs, so a monogram left underneath shows through.
     var showFallback by remember(team.logo) { mutableStateOf(team.logo.isNullOrBlank()) }
@@ -67,6 +68,7 @@ fun TeamLogo(team: Team, size: Dp, modifier: Modifier = Modifier) {
         modifier = modifier
             .size(size)
             .clip(CircleShape)
+            .then(if (contentDescription == null) Modifier.clearAndSetSemantics { } else Modifier)
             .then(if (showFallback) Modifier.background(team.color().copy(alpha = 0.3f)) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
@@ -76,7 +78,7 @@ fun TeamLogo(team: Team, size: Dp, modifier: Modifier = Modifier) {
         team.logo?.takeIf { it.isNotBlank() }?.let { url ->
             AsyncImage(
                 model = url,
-                contentDescription = team.displayName,
+                contentDescription = contentDescription,
                 contentScale = ContentScale.Fit,
                 onLoading = { showFallback = true },
                 onSuccess = { showFallback = false },

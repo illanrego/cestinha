@@ -10,6 +10,7 @@ import br.com.cestinha.data.Roster
 import br.com.cestinha.data.Scoreboard
 import br.com.cestinha.data.Team
 import br.com.cestinha.data.TeamSchedule
+import br.com.cestinha.data.Standings
 import br.com.cestinha.ui.UiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -100,4 +101,5 @@ private class ViewModelRepository : NbaRepositoryContract {
     override suspend fun teams(): Fetched<List<Team>> = error("unused")
     override suspend fun roster(abbreviation: String): Fetched<Roster> = error("unused")
     override suspend fun schedule(abbreviation: String): Fetched<TeamSchedule> = error("unused")
+    override suspend fun standings(): Fetched<Standings> = error("unused")
 }

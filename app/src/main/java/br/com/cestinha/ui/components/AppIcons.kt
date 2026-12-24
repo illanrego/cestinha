@@ -10,6 +10,23 @@ import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
 object AppIcons {
+    val Standings: ImageVector by lazy {
+        ImageVector.Builder("Standings", 24.dp, 24.dp, 24f, 24f).apply {
+            path(
+                fill = SolidColor(Color.Transparent),
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(4f, 20f); lineTo(4f, 14f); lineTo(9f, 14f); lineTo(9f, 20f)
+                moveTo(9f, 20f); lineTo(9f, 8f); lineTo(15f, 8f); lineTo(15f, 20f)
+                moveTo(15f, 20f); lineTo(15f, 11f); lineTo(20f, 11f); lineTo(20f, 20f)
+                moveTo(3f, 20f); lineTo(21f, 20f)
+            }
+        }.build()
+    }
+
     val Basketball: ImageVector by lazy {
         ImageVector.Builder("Basketball", 24.dp, 24.dp, 24f, 24f).apply {
             path(fill = SolidColor(Color.Transparent), stroke = SolidColor(Color.Black), strokeLineWidth = 1.8f,

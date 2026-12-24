@@ -79,7 +79,7 @@ source can be swapped without touching the UI.
 
 ### Build and run
 
-**Download:** grab the latest `cestinha-*.apk` from the [Releases](https://github.com/illanrego/cestinha/releases) page and open it on the phone (allow "install unknown apps" once). No Play Store, no account.
+**Download:** [cestinha.apk](https://github.com/illanrego/cestinha/releases/latest/download/cestinha.apk) (always the newest build; versioned copies live on the [Releases](https://github.com/illanrego/cestinha/releases) page). Open it on the phone and allow "install unknown apps" once. No Play Store, no account.
 
 You need JDK 17 and the Android SDK (platform 35, build-tools 35). Point Gradle at the SDK with
 `ANDROID_HOME` or a `local.properties` file (`sdk.dir=/path/to/Android/Sdk`).
@@ -191,7 +191,7 @@ Sem chave de API, sem login, sem backend próprio. O app conversa com uma única
 
 ### Como compilar
 
-**Download:** pegue o `cestinha-*.apk` mais recente na página de [Releases](https://github.com/illanrego/cestinha/releases) e abra no celular (permita "instalar apps desconhecidos" uma vez). Sem Play Store, sem conta.
+**Download:** [cestinha.apk](https://github.com/illanrego/cestinha/releases/latest/download/cestinha.apk) (sempre a versão mais nova; cópias com número de versão ficam na página de [Releases](https://github.com/illanrego/cestinha/releases)). Abra no celular e permita "instalar apps desconhecidos" uma vez. Sem Play Store, sem conta.
 
 Você precisa de JDK 17 e do SDK Android (plataforma 35, build-tools 35). Aponte o Gradle para o
 SDK com `ANDROID_HOME` ou um arquivo `local.properties` (`sdk.dir=/caminho/para/Android/Sdk`).

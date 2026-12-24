@@ -4,6 +4,70 @@ Repo: `/home/illan/Documents/coding/cestinha`. Read `AGENTS.md`, `docs/prompts/C
 review folds there are the house rules) and the existing code (`data/`, `ui/`) before writing.
 C1.1 fixes are already in the tree (single logo fallback, theme Surface, reactive day strip).
 
+> **Review folds — implement these, not the original text where they disagree**
+> (`docs/reviews/C2-review.md`):
+>
+> 1. **Play-in is three games, not two.** Per conference: A = 7º × 8º (winner is the 7 seed),
+>    B = 9º × 10º, C = loser of A × winner of B (winner is the 8 seed). Show all three in the
+>    `Play-in` block. Since round one slots assume today's order holds, say so in one line
+>    (`Projeção com a classificação atual: a 1ª rodada assume que as posições de hoje se mantêm.`)
+>    and keep the matchup cards as seed slots with the current team.
+> 2. **Numeric stats are doubles in `value` and strings in `displayValue`** (`15.0`, `22.0`).
+>    Parse seeds/wins/losses with one explicit helper that accepts an integral double or a digit
+>    string; never `intOrNull` on the raw element; test both shapes.
+> 3. **Entry order is arbitrary, not reversed** (East holds 11,9,10,8,7…). Sort numerically by
+>    `playoffSeed`; never re-rank by wins or percentage. Fix any fixture comment claiming 15→1.
+> 4. **Incomplete standings must not fabricate a bracket.** Missing/duplicate/out-of-range seeds
+>    or an absent conference: the table shows only valid entries sorted by seed, and
+>    `bracketMatchups(entries)` returns the matchups only when every needed seed exists (1..10
+>    unique); resolve by seed map, never list offset. A conference with no built matchups shows
+>    `Chave indisponível` instead of cards. Test the degenerate inputs.
+> 5. **Entry point**: a visible `Ver chave` action in the Tabela header (text button, 48 dp touch
+>    target) pushes `Screen.Bracket`. `Bracket` is readable from the same repository call; it
+>    does not have to share the object with Tabela, but its wording must not claim "hoje": use
+>    the snapshot timestamp — `Chave projetada pela classificação de %s` (time, or date + time
+>    when not from today) — plus manual refresh on Bracket (pull-to-refresh) and the same
+>    stale/error handling; no polling on either screen.
+> 6. **Navigation is real code**: add `Screen.Tabela` and `Screen.Bracket` to the sealed type,
+>    dispatch them in `MainActivity` (`Tabela` is a third root in the `Scaffold`, `Bracket` a
+>    pushed screen), extend `AppNav.encode/decode` (`tabela`, `bracket`), keep the 3 bottom
+>    destinations equal width and hidden on pushed screens. Conference choice and list scroll
+>    survive push/pop and rotation: hoist the conference into the Tabela entry's ViewModel and
+>    use a saveable `LazyListState`. Refactor encode/decode into pure functions and test the
+>    round-trip (no Robolectric).
+> 7. **Parser reuse**: expose/construct teams through the existing team mapper (same field
+>    defaults as `EspnParser.team()`; `alternateColor = ""`, `color = ""`, nullable logo,
+>    `shortName` fallback) so the Team contract stays uniform. Test that `TeamViewModel` keeps
+>    the supplied team when the catalog fetch fails and that `Team.color()` falls back to
+>    `SurfaceHigh` for an empty colour.
+> 8. **Contrast**: never put the light `Text` colour on an Accent or Win fill (2.86:1 / 1.74:1).
+>    Set the `NavigationBarItem` colours explicitly: accent indicator, dark ink icon
+>    (`onPrimary`) when selected, muted unselected; selected label readable on the bar.
+> 9. **Row budget at 360 dp**: 20 dp gutters → ~320 dp. Row = seed (24) + zone bar (3) + logo (26)
+>    + weighted team column (abbr 700 on top, location + `GB x` on the same secondary muted line)
+>    + right column (record tabular on top, % muted below). Minimum height 48 dp, text ≥ 12 sp,
+>    no third line, no horizontal scrolling. One legend with numeric ranges (`Playoffs 1–6`,
+>    `Play-in 7–10`) and hairline separators after seeds 6 and 10; drop the extra micro-labels
+>    if the legend already names them. Row semantics: one content description with seed, full
+>    team name, record and zone; logos decorative (`contentDescription = null`).
+> 10. **Bracket layout**: one `LazyColumn` for both conferences (Leste, then Oeste); every
+>     matchup is a full-width card with two stacked team lines (seed + logo + abbr), same layout
+>     in play-in and round one; explanatory copy wraps; no fixed-height text, no horizontal
+>     scroll. Footer line about later rounds stays.
+> 11. **Cache paths**: reuse `Fetched.rawBody` / `FallbackReason`; test cold cached standings
+>     (network fail with cache present), HTTP error fallback, and that a RESPONSE fallback keeps
+>     content with `refreshFailed` rather than claiming no connection. Both new ViewModels get
+>     overlapping-refresh/cancellation tests. Update every existing fake implementing
+>     `NbaSource` / `NbaRepositoryContract` for the new `standings()` methods.
+> 12. **Parser tests are adversarial**: shuffle conferences, entries and stats; drop optional
+>     stats/logos/season; malformed structure; invalid seeds; both conferences' matchups;
+>     `"Last Ten Games"` looked up by exact name. `season.displayName` null → subtitle just
+>     `Temporada`.
+> 13. **Source URL is testable**: the standings call must hit
+>     `https://site.web.api.espn.com/apis/v2/sports/basketball/nba/standings`; keep URL building
+>     in a pure function (or const) the test can assert, since the other calls share the
+>     `site.api.espn.com` base. 360 dp, font-scale and TalkBack checks stay with the owner.
+
 ## Why
 
 The owner asked for "the positions and brackets": standings by conference with playoff zones, and
@@ -27,8 +91,8 @@ assume shapes:
   from the catalog in `TeamViewModel`). `logos[].href` is the crest.
 - `stats[] { name, displayValue, ... }` — use only `playoffSeed`, `wins`, `losses`, `winPercent`
   (`.733`), `gamesBehind` (`-` for the leader), `streak`, `Last Ten Games`, `avgPointsFor`,
-  `avgPointsAgainst`, `differential`. Entries arrive in **reverse** seed order (15 first) → sort
-  ascending by seed; never trust array order.
+  `avgPointsAgainst`, `differential`. Entries arrive in arbitrary order (East starts 11, 9, 10,
+  8, 7…) → sort ascending by seed; never trust array order.
 - Fixture facts for tests: East seed 1 BOS `22-8`, GB `-`, streak `W10`; East seeds 7-10 = NY, CLE,
   CHI, IND; West seed 1 SA `26-6`; all 30 seeds 1..15 once per conference.
 

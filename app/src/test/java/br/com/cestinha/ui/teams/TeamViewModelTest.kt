@@ -1,5 +1,7 @@
 package br.com.cestinha.ui.teams
 
+import br.com.cestinha.data.NewsArticle
+
 import br.com.cestinha.data.Fetched
 import br.com.cestinha.data.GameDetail
 import br.com.cestinha.data.NbaRepositoryContract
@@ -97,6 +99,7 @@ private class TeamRepository(
     override suspend fun standings(): Fetched<Standings> = if (optionalFails) error("standings") else Fetched(standings, Origin.NETWORK, 1L)
     override suspend fun divisions(): Fetched<List<DivisionStandings>> = if (optionalFails) error("divisions") else Fetched(divisions, Origin.NETWORK, 1L)
     override suspend fun season(year: Int): Fetched<SeasonInfo> = error("unused")
+    override suspend fun news(): Fetched<List<NewsArticle>> = error("unused")
     override suspend fun scoreboard(dayKey: String): Fetched<Scoreboard> = error("unused")
     override suspend fun gameDetail(eventId: String): Fetched<GameDetail> = error("unused")
 }

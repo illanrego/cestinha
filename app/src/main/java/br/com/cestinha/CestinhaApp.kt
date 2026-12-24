@@ -34,5 +34,6 @@ class AppContainer(app: Application) {
         .connectTimeout(8, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
         .build()
+    val favorites = br.com.cestinha.data.FavoritesStore(app)
     val repository = NbaRepository(EspnNbaSource(client), app.filesDir.resolve("cache"))
 }

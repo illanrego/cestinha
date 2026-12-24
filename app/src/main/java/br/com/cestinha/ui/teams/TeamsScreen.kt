@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,12 +34,16 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.cestinha.R
 import br.com.cestinha.data.Team
+import br.com.cestinha.data.sortTeamsFavoritesFirst
+import br.com.cestinha.ui.LocalFavorites
 import br.com.cestinha.ui.UiState
+import br.com.cestinha.ui.components.AppIcons
 import br.com.cestinha.ui.components.DataNotices
 import br.com.cestinha.ui.components.ErrorCard
 import br.com.cestinha.ui.components.SkeletonCards
 import br.com.cestinha.ui.components.TeamLogo
 import br.com.cestinha.ui.components.color
+import br.com.cestinha.ui.theme.Accent
 import br.com.cestinha.ui.theme.Surface
 import br.com.cestinha.ui.theme.TextMuted
 import androidx.compose.ui.res.stringResource
@@ -67,6 +72,8 @@ fun TeamsScreen(viewModel: TeamsViewModel, onTeam: (Team) -> Unit, modifier: Mod
 
 @Composable
 private fun TeamGrid(teams: List<Team>, onTeam: (Team) -> Unit) {
+    val favorites = LocalFavorites.current
+    val ordered = sortTeamsFavoritesFirst(teams, favorites.ids, favorites.favoritesFirst)
     LazyVerticalGrid(
         columns = GridCells.Fixed(2),
         modifier = Modifier.fillMaxSize(),
@@ -75,7 +82,7 @@ private fun TeamGrid(teams: List<Team>, onTeam: (Team) -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        items(teams, key = Team::id) { team ->
+        items(ordered, key = Team::id) { team ->
             val shape = RoundedCornerShape(20.dp)
             Box(Modifier.clip(shape).background(Surface).clickable { onTeam(team) }) {
                 Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -83,7 +90,10 @@ private fun TeamGrid(teams: List<Team>, onTeam: (Team) -> Unit) {
                         Box(Modifier.width(42.dp).size(width = 42.dp, height = 3.dp).background(team.color(), RoundedCornerShape(2.dp)))
                         TeamLogo(team, 40.dp, Modifier.align(Alignment.TopEnd))
                     }
-                    Text(team.abbreviation, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(team.abbreviation, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                        if (team.id in favorites.ids) Icon(AppIcons.Star, null, tint = Accent, modifier = Modifier.padding(start = 5.dp).size(12.dp))
+                    }
                     Text(team.location, color = TextMuted, fontSize = 13.sp)
                 }
             }

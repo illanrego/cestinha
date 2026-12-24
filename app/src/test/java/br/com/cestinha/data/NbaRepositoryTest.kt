@@ -98,6 +98,19 @@ class NbaRepositoryTest {
         assertEquals(30, cached.data.conferences.sumOf { it.entries.size })
     }
 
+    @Test fun `news is parsed, cached and falls back with original timestamp`() = runBlocking {
+        val source = FakeSource(parser).also { it.newsRaw = fixture("news.json") }
+        val repository = NbaRepository(source, temporaryFolder.newFolder("news-cache"))
+        val fresh = repository.news()
+        assertEquals(Origin.NETWORK, fresh.origin)
+        assertEquals(6, fresh.data.size)
+        source.failure = IOException("offline")
+        val cached = repository.news()
+        assertEquals(Origin.CACHE, cached.origin)
+        assertEquals(1234L, cached.fetchedAtEpochMs)
+        assertEquals(6, cached.data.size)
+    }
+
     private fun fixture(name: String): String = checkNotNull(javaClass.classLoader?.getResource("fixtures/$name")).readText()
 }
 
@@ -105,6 +118,7 @@ private class FakeSource(private val parser: EspnParser) : NbaSource {
     var failure: Throwable? = null
     var raw: String = "{\"events\":[]}"
     var standingsRaw: String = "{\"children\":[]}"
+    var newsRaw: String = "{\"articles\":[]}"
     override suspend fun scoreboard(dayKey: String): Fetched<Scoreboard> {
         failure?.let { throw it }
         return Fetched(Scoreboard(emptyList()), Origin.NETWORK, 1234L, raw)
@@ -119,6 +133,10 @@ private class FakeSource(private val parser: EspnParser) : NbaSource {
     }
     override suspend fun divisions(): Fetched<List<DivisionStandings>> = error("unused")
     override suspend fun season(year: Int): Fetched<SeasonInfo> = error("unused")
+    override suspend fun news(): Fetched<List<NewsArticle>> {
+        failure?.let { throw it }
+        return Fetched(parser.news(newsRaw), Origin.NETWORK, 1234L, newsRaw)
+    }
     override fun parseScoreboard(raw: String) = parser.scoreboard(raw)
     override fun parseGameDetail(raw: String) = parser.detail(raw)
     override fun parseTeams(raw: String) = parser.teams(raw)
@@ -127,4 +145,5 @@ private class FakeSource(private val parser: EspnParser) : NbaSource {
     override fun parseStandings(raw: String) = parser.standings(raw)
     override fun parseDivisions(raw: String) = parser.divisions(raw)
     override fun parseSeason(raw: String) = parser.season(raw)
+    override fun parseNews(raw: String) = parser.news(raw)
 }

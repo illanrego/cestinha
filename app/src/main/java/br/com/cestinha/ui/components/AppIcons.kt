@@ -10,6 +10,71 @@ import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
 object AppIcons {
+    /** Filled star (favorites). */
+    val Star: ImageVector by lazy {
+        ImageVector.Builder("Star", 24.dp, 24.dp, 24f, 24f).apply {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(12f, 2.6f)
+                lineTo(14.9f, 8.5f)
+                lineTo(21.4f, 9.44f)
+                lineTo(16.7f, 14.02f)
+                lineTo(17.8f, 20.5f)
+                lineTo(12f, 17.44f)
+                lineTo(6.2f, 20.5f)
+                lineTo(7.3f, 14.02f)
+                lineTo(2.6f, 9.44f)
+                lineTo(9.1f, 8.5f)
+                close()
+            }
+        }.build()
+    }
+
+    /** Outlined star (not yet favorited). */
+    val StarOutline: ImageVector by lazy {
+        ImageVector.Builder("StarOutline", 24.dp, 24.dp, 24f, 24f).apply {
+            path(
+                fill = SolidColor(Color.Transparent),
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(12f, 2.6f)
+                lineTo(14.9f, 8.5f)
+                lineTo(21.4f, 9.44f)
+                lineTo(16.7f, 14.02f)
+                lineTo(17.8f, 20.5f)
+                lineTo(12f, 17.44f)
+                lineTo(6.2f, 20.5f)
+                lineTo(7.3f, 14.02f)
+                lineTo(2.6f, 9.44f)
+                lineTo(9.1f, 8.5f)
+                close()
+            }
+        }.build()
+    }
+
+    /** Newspaper mark for the News tab. */
+    val News: ImageVector by lazy {
+        ImageVector.Builder("News", 24.dp, 24.dp, 24f, 24f).apply {
+            path(
+                fill = SolidColor(Color.Transparent),
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(4f, 5f); lineTo(17f, 5f); lineTo(17f, 19f); lineTo(5.5f, 19f)
+                curveTo(4.7f, 19f, 4f, 18.3f, 4f, 17.5f); close()
+                moveTo(17f, 8f); lineTo(20f, 8f); lineTo(20f, 17.5f)
+                curveTo(20f, 18.3f, 19.3f, 19f, 18.5f, 19f)
+                moveTo(7f, 8.5f); lineTo(14f, 8.5f)
+                moveTo(7f, 11.5f); lineTo(14f, 11.5f)
+                moveTo(7f, 14.5f); lineTo(12f, 14.5f)
+            }
+        }.build()
+    }
+
     val Standings: ImageVector by lazy {
         ImageVector.Builder("Standings", 24.dp, 24.dp, 24f, 24f).apply {
             path(

@@ -16,6 +16,7 @@ import java.util.UUID
 sealed interface Screen {
     data object Games : Screen
     data object Tabela : Screen
+    data object News : Screen
     data object Teams : Screen
     data object Bracket : Screen
     data class Game(val eventId: String) : Screen
@@ -75,6 +76,7 @@ class AppNav(private val savedState: SavedStateHandle) : ViewModel() {
 fun encodeScreen(screen: Screen): String = when (screen) {
         Screen.Games -> "games"
         Screen.Tabela -> "tabela"
+        Screen.News -> "news"
         Screen.Teams -> "teams"
         Screen.Bracket -> "bracket"
         is Screen.Game -> "game:${screen.eventId}"
@@ -84,6 +86,7 @@ fun encodeScreen(screen: Screen): String = when (screen) {
 fun decodeScreen(value: String): Screen? = when {
         value == "games" -> Screen.Games
         value == "tabela" -> Screen.Tabela
+        value == "news" -> Screen.News
         value == "teams" -> Screen.Teams
         value == "bracket" -> Screen.Bracket
         value.startsWith("game:") && value.substringAfter(':').isNotBlank() -> Screen.Game(value.substringAfter(':'))

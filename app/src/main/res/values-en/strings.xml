@@ -169,4 +169,22 @@
         <item quantity="one">%d day until the Playoffs</item>
         <item quantity="other">%d days until the Playoffs</item>
     </plurals>
+
+    <string name="favorite_add">Add to favorites</string>
+    <string name="favorite_remove">Remove from favorites</string>
+    <string name="favorites_first">Favorites first</string>
+    <string name="news">News</string>
+    <string name="news_empty">No news right now.</string>
+    <string name="time_minutes_ago">%1$dm ago</string>
+    <string name="time_hours_ago">%1$dh ago</string>
+    <string name="time_days_ago">%1$dd ago</string>
+    <string name="highlights_tonight">Highlights of the night</string>
+    <string name="highlights_day">Top performers of the day</string>
+    <string name="highlight_stats">%1$d pts · %2$d reb · %3$d ast</string>
+    <string name="alert_channel_name">Game alerts</string>
+    <string name="alert_day_title">Game today</string>
+    <string name="alert_day_body">%1$s vs %2$s · %3$s</string>
+    <string name="alert_final_title">Final score</string>
+    <string name="alert_final_body">%1$s %2$d x %3$d %4$s</string>
+    <string name="alert_final_name_body">%1$s x %2$s · Final</string>
 </resources>

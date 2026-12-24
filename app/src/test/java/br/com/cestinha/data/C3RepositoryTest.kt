@@ -47,11 +47,13 @@ class C3RepositoryTest {
 
 private class SeasonSource(private val parser: EspnParser, private val raw: String) : NbaSource {
     var failure: Throwable? = null
+    override suspend fun news(): Fetched<List<NewsArticle>> = error("unused")
     override suspend fun season(year: Int): Fetched<SeasonInfo> {
         failure?.let { throw it }
         return Fetched(parser.season(raw), Origin.NETWORK, 1234L, raw)
     }
     override fun parseSeason(raw: String) = parser.season(raw)
+    override fun parseNews(raw: String) = parser.news(raw)
     override suspend fun scoreboard(dayKey: String): Fetched<Scoreboard> = error("unused")
     override suspend fun gameDetail(eventId: String): Fetched<GameDetail> = error("unused")
     override suspend fun teams(): Fetched<List<Team>> = error("unused")

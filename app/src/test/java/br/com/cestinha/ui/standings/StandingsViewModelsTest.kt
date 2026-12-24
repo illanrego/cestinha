@@ -1,5 +1,7 @@
 package br.com.cestinha.ui.standings
 
+import br.com.cestinha.data.NewsArticle
+
 import br.com.cestinha.data.FallbackReason
 import br.com.cestinha.data.Fetched
 import br.com.cestinha.data.GameDetail
@@ -174,6 +176,7 @@ private class StandingsRepository : NbaRepositoryContract {
     override suspend fun roster(abbreviation: String): Fetched<Roster> = error("unused")
     override suspend fun schedule(abbreviation: String): Fetched<TeamSchedule> = error("unused")
     override suspend fun divisions(): Fetched<List<DivisionStandings>> = error("unused")
+    override suspend fun news(): Fetched<List<NewsArticle>> = error("unused")
     override suspend fun season(year: Int): Fetched<SeasonInfo> {
         seasonCalls++
         if (suspendSeason) awaitCancellation()

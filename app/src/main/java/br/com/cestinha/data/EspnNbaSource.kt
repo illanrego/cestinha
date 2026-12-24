@@ -40,6 +40,8 @@ class EspnNbaSource(
         return Fetched(parser.season(envelope), Origin.NETWORK, nowEpochMs(), envelope)
     }
 
+    override suspend fun news() = fetch("news", emptyMap(), parser::news)
+
     override fun parseScoreboard(raw: String) = parser.scoreboard(raw)
     override fun parseGameDetail(raw: String) = parser.detail(raw)
     override fun parseTeams(raw: String) = parser.teams(raw)
@@ -48,6 +50,7 @@ class EspnNbaSource(
     override fun parseStandings(raw: String) = parser.standings(raw)
     override fun parseDivisions(raw: String) = parser.divisions(raw)
     override fun parseSeason(raw: String) = parser.season(raw)
+    override fun parseNews(raw: String) = parser.news(raw)
 
     private suspend fun <T> fetch(path: String, query: Map<String, String>, parse: (String) -> T): Fetched<T> {
         val url = base.newBuilder().addPathSegments(path).apply {

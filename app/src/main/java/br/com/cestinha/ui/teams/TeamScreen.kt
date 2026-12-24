@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -58,7 +59,9 @@ import br.com.cestinha.data.formatTipOff
 import br.com.cestinha.data.ordinal
 import br.com.cestinha.data.readableForeground
 import br.com.cestinha.data.splitSchedule
+import br.com.cestinha.ui.LocalFavorites
 import br.com.cestinha.ui.UiState
+import br.com.cestinha.ui.components.AppIcons
 import br.com.cestinha.ui.components.DataNotices
 import br.com.cestinha.ui.components.ErrorCard
 import br.com.cestinha.ui.components.SkeletonCards
@@ -93,8 +96,13 @@ fun TeamScreen(viewModel: TeamViewModel, onBack: () -> Unit, onGame: (String) ->
                 0 -> SkeletonCards(Modifier.padding(20.dp))
                 1 -> ErrorCard(viewModel::retry, Modifier.padding(20.dp))
                 else -> content?.data?.let { page ->
+                    val favorites = LocalFavorites.current
                     Column(Modifier.fillMaxSize()) {
-                        TeamHeader(page.team)
+                        TeamHeader(
+                            page.team,
+                            isFavorite = page.team.id in favorites.ids,
+                            onToggleFavorite = { favorites.toggleFavorite(page.team.id) },
+                        )
                         SegmentedTabs(tab) { tab = it }
                         if (tab == 0) ScheduleTab(page, onGame) else RosterTab(page.roster)
                     }
@@ -105,7 +113,7 @@ fun TeamScreen(viewModel: TeamViewModel, onBack: () -> Unit, onGame: (String) ->
 }
 
 @Composable
-private fun TeamHeader(team: Team) {
+private fun TeamHeader(team: Team, isFavorite: Boolean, onToggleFavorite: () -> Unit) {
     val foreground = Color(0xFF000000 or readableForeground(br.com.cestinha.data.normalizedTeamColor(team.color)).toLong())
     Row(
         Modifier.fillMaxWidth().clip(RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)).background(team.color()).padding(20.dp),
@@ -113,9 +121,17 @@ private fun TeamHeader(team: Team) {
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         TeamLogo(team, 64.dp)
-        Column {
+        Column(Modifier.weight(1f)) {
             Text(team.location, color = foreground.copy(alpha = 0.72f), fontSize = 13.sp)
             Text(team.name, color = foreground, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+        }
+        IconButton(onClick = onToggleFavorite, modifier = Modifier.size(48.dp)) {
+            Icon(
+                imageVector = if (isFavorite) AppIcons.Star else AppIcons.StarOutline,
+                contentDescription = stringResource(if (isFavorite) R.string.favorite_remove else R.string.favorite_add),
+                tint = foreground,
+                modifier = Modifier.size(26.dp),
+            )
         }
     }
 }

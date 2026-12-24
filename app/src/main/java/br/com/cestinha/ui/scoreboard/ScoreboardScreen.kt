@@ -27,6 +27,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -49,6 +50,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -60,15 +62,20 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 import br.com.cestinha.R
 import br.com.cestinha.data.Game
+import br.com.cestinha.data.PlayerHighlight
 import br.com.cestinha.data.Team
 import br.com.cestinha.data.isMutedLoser
 import br.com.cestinha.data.nbaDay
 import br.com.cestinha.data.visibleScore
 import br.com.cestinha.data.filterPrimeGames
+import br.com.cestinha.data.prioritizeFavoriteGames
+import br.com.cestinha.ui.FavoritesUiState
+import br.com.cestinha.ui.LocalFavorites
 import br.com.cestinha.ui.UiState
 import br.com.cestinha.ui.appLocale
 import br.com.cestinha.ui.fullDate
 import br.com.cestinha.ui.weekday
+import br.com.cestinha.ui.components.AppIcons
 import br.com.cestinha.ui.components.DataNotices
 import br.com.cestinha.ui.components.ErrorCard
 import br.com.cestinha.ui.components.SkeletonCards
@@ -94,6 +101,7 @@ fun ScoreboardScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val content = state as? UiState.Content
     val primeOnly by viewModel.primeOnly.collectAsStateWithLifecycle()
+    val highlights by viewModel.highlights.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val today by produceState(initialValue = nbaDay(), lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -135,13 +143,14 @@ fun ScoreboardScreen(
                     1 -> LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp)) {
                         item { ErrorCard(viewModel::refresh) }
                     }
-                    else -> GameList(content?.data?.games.orEmpty(), content?.stale == true, primeOnly, onGame)
+                    else -> GameList(content?.data?.games.orEmpty(), content?.stale == true, primeOnly, highlights, selectedDate == today, onGame)
                 }
             }
         }
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ScoreboardHeader(
     selected: LocalDate,
@@ -197,7 +206,36 @@ private fun ScoreboardHeader(
                 }
             }
         }
-        PrimeFilterChip(primeOnly, onPrimeToggle, Modifier.padding(horizontal = 20.dp))
+        FlowRow(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            PrimeFilterChip(primeOnly, onPrimeToggle)
+            val favorites = LocalFavorites.current
+            if (favorites.ids.isNotEmpty()) {
+                FavoritesFirstChip(active = favorites.favoritesFirst, onClick = { favorites.setFavoritesFirst(!favorites.favoritesFirst) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun FavoritesFirstChip(active: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val state = stringResource(if (active) R.string.filter_on else R.string.filter_off)
+    val label = stringResource(R.string.favorites_first)
+    Row(
+        modifier.heightIn(min = 48.dp).clip(CircleShape)
+            .background(if (active) Accent.copy(alpha = .14f) else Color.Transparent)
+            .border(1.dp, if (active) Accent else TextMuted.copy(alpha = .5f), CircleShape)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = label; stateDescription = state; role = Role.Button }
+            .padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(AppIcons.Star, contentDescription = null, tint = if (active) Accent else TextMuted, modifier = Modifier.size(16.dp))
+        Text(label, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (active) Accent else TextMuted)
     }
 }
 
@@ -247,12 +285,21 @@ private fun PrimeFilterChip(active: Boolean, onClick: () -> Unit, modifier: Modi
 }
 
 @Composable
-private fun GameList(games: List<Game>, stale: Boolean, primeOnly: Boolean, onGame: (String) -> Unit) {
+private fun GameList(
+    games: List<Game>,
+    stale: Boolean,
+    primeOnly: Boolean,
+    highlights: List<PlayerHighlight>,
+    isToday: Boolean,
+    onGame: (String) -> Unit,
+) {
+    val favorites = LocalFavorites.current
     val visibleGames = filterPrimeGames(games, primeOnly)
+    fun prioritised(list: List<Game>) = prioritizeFavoriteGames(list, favorites.ids, favorites.favoritesFirst)
     val sections = listOf(
-        R.plurals.live_games to visibleGames.filter { it.status.isLive },
-        R.plurals.scheduled_games to visibleGames.filter { it.status.isPre },
-        R.plurals.finished_games to visibleGames.filter { it.status.isPost },
+        R.plurals.live_games to prioritised(visibleGames.filter { it.status.isLive }),
+        R.plurals.scheduled_games to prioritised(visibleGames.filter { it.status.isPre }),
+        R.plurals.finished_games to prioritised(visibleGames.filter { it.status.isPost }),
     )
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -271,7 +318,41 @@ private fun GameList(games: List<Game>, stale: Boolean, primeOnly: Boolean, onGa
                 item(key = "header-$label") {
                     Text(pluralStringResource(label, entries.size, entries.size), style = MaterialTheme.typography.labelSmall, color = TextMuted, modifier = Modifier.padding(top = 8.dp))
                 }
-                items(entries, key = Game::id) { game -> GameCard(game, stale, onGame) }
+                items(entries, key = Game::id) { game -> GameCard(game, stale, favorites.ids, onGame) }
+            }
+        }
+        if (highlights.isNotEmpty()) {
+            item(key = "highlights-header") {
+                Text(
+                    stringResource(if (isToday) R.string.highlights_tonight else R.string.highlights_day),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = TextMuted,
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+            }
+            item(key = "highlights-card") { HighlightsCard(highlights) }
+        }
+    }
+}
+
+@Composable
+private fun HighlightsCard(highlights: List<PlayerHighlight>) {
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Surface).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        highlights.forEachIndexed { index, highlight ->
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text((index + 1).toString(), color = TextMuted, fontSize = 13.sp, modifier = Modifier.width(20.dp))
+                Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                    Text(highlight.playerName, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(highlight.teamAbbreviation, color = TextMuted, fontSize = 12.sp)
+                }
+                Text(
+                    stringResource(R.string.highlight_stats, highlight.points, highlight.rebounds, highlight.assists),
+                    color = TextMuted,
+                    fontSize = 12.sp,
+                )
             }
         }
     }
@@ -279,7 +360,7 @@ private fun GameList(games: List<Game>, stale: Boolean, primeOnly: Boolean, onGa
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-private fun GameCard(game: Game, stale: Boolean, onGame: (String) -> Unit) {
+private fun GameCard(game: Game, stale: Boolean, favoriteIds: Set<String>, onGame: (String) -> Unit) {
     val shape = RoundedCornerShape(22.dp)
     Box(
         Modifier.fillMaxWidth().clip(shape).background(Surface).clickable { onGame(game.id) }.padding(18.dp),
@@ -289,14 +370,14 @@ private fun GameCard(game: Game, stale: Boolean, onGame: (String) -> Unit) {
                 StatusPill(game, stale)
                 if (game.isPrimeVideo()) PrimeVideoBadge()
             }
-            game.away?.let { TeamRow(it.team, visibleScore(it, game.status), isMutedLoser(it, game.status)) }
-            game.home?.let { TeamRow(it.team, visibleScore(it, game.status), isMutedLoser(it, game.status)) }
+            game.away?.let { TeamRow(it.team, visibleScore(it, game.status), isMutedLoser(it, game.status), it.team.id in favoriteIds) }
+            game.home?.let { TeamRow(it.team, visibleScore(it, game.status), isMutedLoser(it, game.status), it.team.id in favoriteIds) }
         }
     }
 }
 
 @Composable
-private fun TeamRow(team: Team, score: String?, muted: Boolean) {
+private fun TeamRow(team: Team, score: String?, muted: Boolean, isFavorite: Boolean = false) {
     val alpha = if (muted) 0.5f else 1f
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.width(3.dp).heightIn(min = 42.dp).background(team.color(), CircleShape))
@@ -304,7 +385,10 @@ private fun TeamRow(team: Team, score: String?, muted: Boolean) {
         TeamLogo(team, 28.dp)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
-            Text(team.abbreviation, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(team.abbreviation, fontSize = 16.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))
+                if (isFavorite) Icon(AppIcons.Star, contentDescription = null, tint = Accent, modifier = Modifier.padding(start = 5.dp).size(12.dp))
+            }
             Text(team.shortName, fontSize = 13.sp, color = TextMuted.copy(alpha = alpha))
         }
         if (score != null) Text(score, style = androidx.compose.ui.text.TextStyle(fontSize = 30.sp, fontWeight = FontWeight.Bold, fontFeatureSettings = "tnum"), color = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha))

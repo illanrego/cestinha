@@ -9,6 +9,7 @@ interface NbaSource {
     suspend fun standings(): Fetched<Standings>
     suspend fun divisions(): Fetched<List<DivisionStandings>>
     suspend fun season(year: Int): Fetched<SeasonInfo>
+    suspend fun news(): Fetched<List<NewsArticle>>
 
     fun parseScoreboard(raw: String): Scoreboard
     fun parseGameDetail(raw: String): GameDetail
@@ -18,4 +19,5 @@ interface NbaSource {
     fun parseStandings(raw: String): Standings
     fun parseDivisions(raw: String): List<DivisionStandings>
     fun parseSeason(raw: String): SeasonInfo
+    fun parseNews(raw: String): List<NewsArticle>
 }

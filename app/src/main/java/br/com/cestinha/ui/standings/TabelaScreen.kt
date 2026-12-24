@@ -25,6 +25,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -62,6 +63,8 @@ import br.com.cestinha.data.ordinal
 import br.com.cestinha.ui.UiState
 import br.com.cestinha.ui.appLocale
 import br.com.cestinha.ui.shortDate
+import br.com.cestinha.ui.LocalFavorites
+import br.com.cestinha.ui.components.AppIcons
 import br.com.cestinha.ui.components.DataNotices
 import br.com.cestinha.ui.components.ErrorCard
 import br.com.cestinha.ui.components.SkeletonCards
@@ -224,7 +227,8 @@ private fun StandingsList(
             }
         }
         items(entries, key = { it.team.id }) { entry ->
-            StandingRow(entry, onTeam)
+            val favorites = LocalFavorites.current
+            StandingRow(entry, onTeam, isFavorite = entry.team.id in favorites.ids)
             if (entry.seed == 6 || entry.seed == 10) {
                 Box(Modifier.fillMaxWidth().height(1.dp).background(Hairline))
             }
@@ -233,7 +237,7 @@ private fun StandingsList(
 }
 
 @Composable
-private fun StandingRow(entry: StandingEntry, onTeam: (Team) -> Unit) {
+private fun StandingRow(entry: StandingEntry, onTeam: (Team) -> Unit, isFavorite: Boolean = false) {
     val locale = appLocale()
     val zone = playoffZone(entry.seed)
     val zoneLabel = stringResource(
@@ -285,7 +289,10 @@ private fun StandingRow(entry: StandingEntry, onTeam: (Team) -> Unit) {
         TeamLogo(entry.team, 26.dp, contentDescription = null)
         Spacer(Modifier.width(9.dp))
         Column(Modifier.weight(1f)) {
-            Text(entry.team.abbreviation, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(entry.team.abbreviation, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                if (isFavorite) Icon(AppIcons.Star, contentDescription = null, tint = Accent, modifier = Modifier.padding(start = 4.dp).size(12.dp))
+            }
             Text(secondary, color = TextMuted, fontSize = 12.sp, maxLines = 1)
         }
         Column(horizontalAlignment = Alignment.End, modifier = Modifier.width(58.dp)) {

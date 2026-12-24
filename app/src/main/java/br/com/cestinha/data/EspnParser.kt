@@ -213,6 +213,25 @@ class EspnParser(
         return SeasonInfo(regular.first, regular.second, playIn.first, playIn.second, playoffs.first, playoffs.second)
     }
 
+    fun news(raw: String): List<NewsArticle> {
+        val root = root(raw)
+        if (!root.containsKey("articles")) error("Malformed news payload")
+        return root.array("articles").mapNotNull { element ->
+            val item = element as? JsonObject ?: return@mapNotNull null
+            val headline = item.nullableString("headline")?.trim()?.takeIf(String::isNotEmpty) ?: return@mapNotNull null
+            val image = item.array("images").mapNotNull { it as? JsonObject }.firstOrNull()
+            NewsArticle(
+                id = item.nullableString("id")?.takeIf(String::isNotBlank) ?: headline,
+                headline = headline,
+                description = item.nullableString("description")?.trim().orEmpty(),
+                published = item.nullableString("published")?.takeIf(String::isNotBlank)
+                    ?.let { runCatching { parseEspnInstant(it) }.getOrNull() },
+                imageUrl = image?.nullableString("url")?.takeIf(String::isNotBlank),
+                link = item.obj("links").obj("web").nullableString("href")?.takeIf(String::isNotBlank),
+            )
+        }
+    }
+
     fun seasonEnvelope(regular: String, playIn: String, playoffs: String): String = buildJsonObject {
         put("regular", json.parseToJsonElement(regular))
         put("playIn", json.parseToJsonElement(playIn))

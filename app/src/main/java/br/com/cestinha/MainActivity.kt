@@ -1,11 +1,16 @@
 package br.com.cestinha
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
@@ -16,16 +21,26 @@ import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import br.com.cestinha.data.Team
+import br.com.cestinha.ui.FavoritesUiState
+import br.com.cestinha.ui.LocalFavorites
 import br.com.cestinha.ui.components.AppIcons
 import br.com.cestinha.ui.game.GameScreen
 import br.com.cestinha.ui.game.GameViewModel
 import br.com.cestinha.ui.nav.AppNav
 import br.com.cestinha.ui.nav.Screen
+import br.com.cestinha.ui.news.NewsScreen
+import br.com.cestinha.ui.news.NewsViewModel
 import br.com.cestinha.ui.scoreboard.ScoreboardScreen
 import br.com.cestinha.ui.scoreboard.ScoreboardViewModel
 import br.com.cestinha.ui.standings.BracketScreen
@@ -39,6 +54,7 @@ import br.com.cestinha.ui.teams.TeamsViewModel
 import br.com.cestinha.ui.theme.CestinhaTheme
 import br.com.cestinha.ui.theme.Accent
 import br.com.cestinha.ui.theme.TextMuted
+import br.com.cestinha.work.GameAlertScheduler
 import java.time.format.DateTimeFormatter
 
 class MainActivity : AppCompatActivity() {
@@ -61,10 +77,29 @@ class MainActivity : AppCompatActivity() {
 private fun CestinhaContent(nav: AppNav, container: AppContainer) {
     val entry = nav.current
     val stateHolder = rememberSaveableStateHolder()
+    val favoriteIds by container.favorites.ids.collectAsStateWithLifecycle()
+    val favoritesFirst by container.favorites.favoritesFirst.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    LaunchedEffect(favoriteIds.isNotEmpty()) { GameAlertScheduler.sync(context, favoriteIds.isNotEmpty()) }
+    val favoritesUi = FavoritesUiState(
+        ids = favoriteIds,
+        favoritesFirst = favoritesFirst,
+        toggleFavorite = { id ->
+            val added = container.favorites.toggleFavorite(id)
+            if (added && Build.VERSION.SDK_INT >= 33 &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        },
+        setFavoritesFirst = container.favorites::setFavoritesFirst,
+    )
+    CompositionLocalProvider(LocalFavorites provides favoritesUi) {
     BackHandler(enabled = !nav.isRoot) { nav.pop() }
     stateHolder.SaveableStateProvider(entry.id) {
         when (val screen = entry.screen) {
-        Screen.Games, Screen.Tabela, Screen.Teams -> Scaffold(bottomBar = { BottomBar(screen, nav::switchRoot) }) { padding ->
+        Screen.Games, Screen.Tabela, Screen.News, Screen.Teams -> Scaffold(bottomBar = { BottomBar(screen, nav::switchRoot) }) { padding ->
             when (screen) {
                 Screen.Games -> {
                     val model: ScoreboardViewModel = viewModel(viewModelStoreOwner = entry, key = "scoreboard-${entry.id}") {
@@ -80,6 +115,12 @@ private fun CestinhaContent(nav: AppNav, container: AppContainer) {
                         onGame = { nav.push(Screen.Game(it)) },
                         modifier = Modifier.padding(padding),
                     )
+                }
+                Screen.News -> {
+                    val model: NewsViewModel = viewModel(viewModelStoreOwner = entry, key = "news-${entry.id}") {
+                        NewsViewModel(container.repository)
+                    }
+                    NewsScreen(model, modifier = Modifier.padding(padding))
                 }
                 Screen.Teams -> {
                     val model: TeamsViewModel = viewModel(viewModelStoreOwner = entry, key = "teams-${entry.id}") { TeamsViewModel(container.repository) }
@@ -116,6 +157,7 @@ private fun CestinhaContent(nav: AppNav, container: AppContainer) {
         }
         }
     }
+    }
 }
 
 @Composable
@@ -140,6 +182,13 @@ private fun BottomBar(current: Screen, switch: (Screen) -> Unit) {
             onClick = { if (current != Screen.Tabela) switch(Screen.Tabela) },
             icon = { Icon(AppIcons.Standings, null) },
             label = { Text(stringResource(R.string.standings)) },
+            colors = colors,
+        )
+        NavigationBarItem(
+            selected = current == Screen.News,
+            onClick = { if (current != Screen.News) switch(Screen.News) },
+            icon = { Icon(AppIcons.News, null) },
+            label = { Text(stringResource(R.string.news)) },
             colors = colors,
         )
         NavigationBarItem(

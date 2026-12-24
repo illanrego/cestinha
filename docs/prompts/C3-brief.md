@@ -3,9 +3,153 @@
 Repo `/home/illan/Documents/coding/cestinha` (C1 + C1.1 + C2 built: 52 JVM tests green, version
 `3 / 0.1.2`). Read `AGENTS.md`, `docs/prompts/C1-brief.md` + `C2-brief.md` (their review folds are
 house rules) and the whole `app/src/main/java/br/com/cestinha/` tree first. New fixtures captured
-2026-12-24 are committed under `app/src/test/resources/fixtures/` (list below). No new screens
-except none — C3 is depth inside existing ones. Bump to `versionCode 4 / versionName "0.1.3"`.
+2026-12-24 are committed under `app/src/test/resources/fixtures/` (list below). C3 is depth inside
+existing screens only (no new screen). Bump to `versionCode 4 / versionName "0.1.3"`.
 No commit/push. Do not edit fixtures, `docs/prompts/`, `docs/reviews/`.
+
+> **Review folds — implement these, not the original text where they disagree**
+> (`docs/reviews/C3-review.md`; every number below was checked against the fixtures):
+>
+> 1. **Broadcast extraction must read both shapes, everywhere.** Scoreboard uses
+>    `broadcasts[].names[]`; schedule and summary `header.competitions[0].broadcasts[]` use
+>    `broadcasts[].media.shortName`. One shared extractor used by every mapper; `schedule.json`
+>    really contains `Prime Video` entries (this is how the Time page can badge them) and
+>    `summary.json`'s header has only NBA League Pass. `scoreboard_pre.json` has 0 Prime games;
+>    `scoreboard.json` has 2 (HOU@PHI, DEN@LAL). Test all shapes + a synthetic scheduled Prime
+>    game built in-memory.
+> 2. **Season cache contract is explicit.** `NbaSource.season(year): Fetched<SeasonInfo>` +
+>    `parseSeason(raw)`; the source builds ONE JSON envelope `{regular, playIn, playoffs}` from
+>    the three type payloads inside the network call (so one `rawBody` is cached), and the
+>    repository caches it under `/season-<year>` through the normal `cached()` path. A partial
+>    fetch failure = that request failed (throw inside the network lambda); NEVER pair fresh
+>    data with a stale/partial body, and never overwrite a good cache after a failure.
+> 3. **Missing optional data ≠ failed request.** If a type payload parses but has null dates,
+>    return `SeasonInfo` with null fields (no fallback banner); only transport/parse errors use
+>    `FallbackReason`. Rethrow `CancellationException` everywhere. Test: second/third type call
+>    fails, malformed envelope, cold fallback, cancellation.
+> 4. **Optional fetches must not gate existing UI.** Tabela publishes standings as soon as
+>    standings is in (season card appears/hides independently, no skeleton swap back); Time page
+>    renders roster/schedule even if standings/divisions fail and reports its own
+>    `refreshFailed`/stale per section (extend `TeamViewModel` state so a failed
+>    standings/divisions refresh does not clear the page or silently look fresh).
+> 5. **Locale must not be baked into the model.** C2's `StandingEntry` stores preformatted
+>    `winPct`/`gamesBehind` strings built in pt-BR at parse time. Change `StandingEntry` to keep
+>    numbers/raw (`wins`, `losses`, `winPctValue: Double?`, `gamesBehind: Double?`, plus the
+>    existing display strings only where they are pure data like `streak`, `lastTen`) and format
+>    at render time with the current locale. Add `homeRecord`, `roadRecord`
+>    (`Home`/`Road` displayValues), `pointsFor`, `pointsAgainst`, `differential` to the entry.
+>    Parameterise the existing `formatWinPercentage`/`formatGamesBehind` helpers by locale
+>    (default current) and keep the existing tests passing (adapt them).
+> 6. **Phase boundaries**: `PRESEASON` before `regularStart`; `REGULAR` from `regularStart` to
+>    `regularEnd` (exclusive); `PLAY_IN` from `regularEnd` to `playInEnd` (exclusive);
+>    `PLAYOFFS` from `playoffsStart` to `playoffsEnd` (exclusive); `OFFSEASON` after. Use the
+>    real timestamps (`regularEnd 2027-04-12T06:59Z`, `playInStart 2027-04-12T07:00Z`,
+>    `playoffsStart 2027-04-17T07:00Z`, `playoffsEnd 2027-06-26T06:59Z`): no one-minute gaps and
+>    no "play-in starts a minute early". If any required boundary is null → phase `UNKNOWN` and
+>    the card is hidden. Show `Pré-temporada` / `Playoffs` / `Entressafra` labels localized.
+> 7. **Countdowns are 109 / 114 days, computed in `America/New_York`.** Days are
+>    `ChronoUnit.DAYS.between(LocalDate.now(NY), targetDate in NY)` from the fixture dates: on
+>    2026-12-24 → Play-in 109, Playoffs 114 (verify with the helper, test midnight ET edges and
+>    a DST-crossing date). Past/zero targets: show 0 wording ("começa hoje"/"em andamento")
+>    instead of negatives. Compute "now" from a clock passed in; recompute on resume (and when
+>    the app stays open across midnight while visible, a lightweight `LifecycleResumeEffect` +
+>    recompute on refresh is enough — NO polling added).
+> 8. **Do not call Jun 26 "Finais".** The 26 Jun date is the end of the postseason (`endDate`),
+>    not a Finals start. Rail step 4 = `Fim dos playoffs · 26 jun` (EN `Postseason ends · Jun 26`).
+> 9. **Default language rule**: follows the system on first launch — `values/` PT default,
+>    `values-en/` for English devices, other languages fall back to PT (document in the report);
+>    the pill writes an explicit locale. Use `LocalConfiguration`/locale-aware formatters keyed
+>    by locale so retained data re-renders after a switch.
+> 10. **Switch locale only from the click handler** (`AppCompatDelegate.setApplicationLocales`),
+>     never during composition; no `configChanges` hacks. AppCompat recreates the activity —
+>     `AppNav`, per-entry ViewModels and `rememberSaveable` state must survive (they are keyed by
+>     entry id; verify with existing nav tests + a note in the report).
+> 11. **Theme/insets**: `Theme.AppCompat.NoActionBar` parent; keep the window background and
+>     explicit dark system-bar style (`enableEdgeToEdge(SystemBarStyle.dark(...))` on every
+>     creation — XML alone is not enough on targetSdk 35). Keep `CestinhaTheme` as is.
+> 12. **Dates are built per locale**, not by swapping words: PT `EEEE, d 'de' MMMM` / `d MMM` /
+>     `dd MMM · HH:mm`; EN `EEEE, MMMM d` / `MMM d` / `MMM d · HH:mm`. Introduce one
+>     `appLocale()`/formatter helper reading `LocalConfiguration` and replace the hardcoded
+>     `Locale("pt","BR")` usages (Scoreboard day subtitle + strip, Common status/time, Game and
+>     Team schedule rows, Bracket timestamp). Day-strip weekday abbreviations come from
+>     `DayOfWeek.getDisplayName(SHORT, locale)`.
+> 13. **Contract changes touch every fake**: add `season(year)` + `divisions()` to `NbaSource`
+>     (with parsers) and `season()`/`divisions()` to `NbaRepositoryContract`; update all test
+>     fakes (`NbaRepositoryTest`, `ScoreboardViewModelTest`, `StandingsViewModelsTest`,
+>     `TeamViewModelTest`, etc.). New model fields get defaults so existing constructors compile;
+>     existing 52 assertions stay valid or are adapted only where the model changed (say which).
+> 14. **Tabela layout**: keep the fixed header (title + season subtitle + `Ver chave`). Move the
+>     season-phase card, the `Leste/Oeste` tabs and the legend INTO the scrollable list (items
+>     before the rows) so the 15 rows + card never squeeze each other. The phase rail wraps
+>     (2×2 grid on 360 dp, not 4 columns); countdown is allowed two lines. The per-conference
+>     `LazyListState` stays separate and saveable; `Ver chave` remains visible at all times.
+> 15. **Prime badge contrast**: white on `#00A8E1` is 2.73:1 — too low. Use a darker Prime-like
+>     blue fill `#0F79AF` with white text/smile (≈4.8:1). Min height 24 dp, text 12 sp, fill in
+>     the card's top row may wrap with the status pill instead of overflowing; content
+>     description "Prime Video"; non-interactive on cards. On the filter chip it needs real
+>     toggle semantics (`stateDescription` on/off, role Button, 48 dp target).
+> 16. **Win-prob bar**: no `weight(0f)` (crashes) — draw two proportional rectangles on a
+>     Canvas/Box with fractions, or omit zero-width segments. Handle 0.0, 1.0, 0.5 and
+>     non-finite/null → hide the section. Resolve home/away from the detail's homeAway flags;
+>     round the home percentage once and derive the complement (sum 100). Live test = synthetic
+>     detail state, since both captured summaries are final.
+> 17. **"LIVE" means `status.isLive`** (state `in`, incl. end-of-period/halftime), not an
+>     equality check on a non-existent enum value. Probability section visible only then and
+>     when value is present; injuries section visible whenever a team has players.
+> 18. **Fixtures facts**: `scoreboard_pre.json` has 5 events, 0 Prime (correct the claim);
+>     `scoreboard.json` 15 events, 2 Prime. BOS in `standings.json`: seed 1, Atlantic 1st, Home
+>     `12-2`, Road `10-6`, `22-8`, 73.3%, Last 10 `10-0`, streak `W10`, PPG 113.6, against 104.5,
+>     diff +9.1. Use these in tests.
+> 19. **Division rank is independent from the conference seed**: compute inside each division
+>     separately (win pct desc, wins desc, then abbreviation asc as deterministic tiebreak);
+>     0-0 teams sort last deterministically. Conference seed comes from `playoffSeed` untouched.
+> 20. **Restored team routes**: `team:BOS` restores without a Team object. `TeamViewModel`
+>     resolves the catalog team FIRST, then matches standings/divisions by `team.id` (abbrev
+>     fallback only when the id is absent); never match division ranks on the placeholder.
+> 21. **`seasonSnapshot` takes the entries** (or the daylight average games played) as an
+>     explicit argument — it cannot compute games played from SeasonInfo alone. Empty entries →
+>     no games-progress numbers (show only phase/countdown); ints rounded, `82` games constant.
+> 22. **No assumed request reuse**: each repository call is network-first. Tabela/Bracket fetch
+>     standings once per load, read the year from it, then request season; Team page fetches
+>     standings, divisions, roster, schedule once per refresh (concurrently where possible) and
+>     isolates failures. `standings?level=3` stays on `site.web.api.espn.com` (`STANDINGS_URL`
+>     + `?level=3`).
+> 23. **Prime filter is presentation-only**: store the flag beside `UiState` (ViewModel or nav,
+>     saveable) so day resets/refresh don't clear it; filter rendered sections only AFTER
+>     computing sections/counts from ALL fetched games; auto-refresh/polling decisions still use
+>     the full list; test day change, empty filter result, refresh, retention across rotation,
+>     and that polling keeps running when the filtered result is empty while a game is live.
+> 24. **Broadcast row**: one shared composable used for pre, live and post on Jogo detail —
+>     Prime badge, other broadcasters beside it with wrapping, Prime names removed
+>     case-insensitively from the text list; the current `Pregame`-only row is not enough.
+> 25. **Time page**: the classification card does NOT become a fixed header — put it as the
+>     first list item inside the Jogos tab's LazyColumn (scrolls with content), wrap splits into
+>     rows; on Jogos cards the dual-time / Prime badge go below or beside status so scores keep
+>     room at 360 dp.
+> 26. **Injuries**: path `injuries[].injuries[]` with `athlete.displayName`, `status`
+>     (fallback `type.description`), `details.detail`; keep the team's id/abbr; blank fields
+>     omit separators instead of rendering `· ·`; do not truncate names/statuses to two lines
+>     (let them wrap). ESPN detail/status text is data and is exempt from translation; the
+>     known status map: Day-To-Day→Dia a dia, Out→Fora, Questionable→Dúvida, GTD/Game-Time
+>     Decision→Decisão no dia, Injured List→Lesionado; unknown → raw value.
+> 27. **String parity is a JVM test, not a manual count**: parse `src/main/res/values/strings.xml`
+>     and `values-en/strings.xml` (plain XML in the test) and assert: same string keys, same
+>     plural keys & quantities, same `%` placeholder signatures per key (positions/types),
+>     no stray `%%`/unsupported escapes, all `translatable=false` keys exempt explicitly.
+>     99 strings + 4 plurals existed at C2 baseline; add the new ones to both.
+> 28. **Ordinals & plurals**: implement PT ordinals `1º…15º` and EN `1st/2nd/3rd/4th…21st` with
+>     the 11th–13th rule; use `<plurals>` for day counts (1 dia / N dias; `one`/`other` in EN),
+>     test 1, 2, 11–13, 21, 22. Update `seed_number` usage + accessibility descriptions.
+> 29. **Language pill**: two separate 48 dp targets `PT` and `EN` inside one pill (not one toggle
+>     button), selected state exposed via semantics (`selected`), each with a localized
+>     accessible name (`Português`/`English` or `Portuguese`/`English`), separator decorative.
+>     Top-right of the Jogos header only; both targets stay visible in both languages.
+> 30. **Gates**: add tests for cache isolation (standings ok / season fails), malformed season
+>     envelope, optional-fetch cancellation, locale-independent parsing (model has no baked PT
+>     strings), filter + polling, prime detection on all payload shapes, injuries/probability
+>     parsing incl. zero/missing, ordinal/plural rules, string parity, season snapshot edges.
+>     Report real JUnit counts and a PT/EN string key count. AppCompat persistence, RTL, font
+>     scale and TalkBack stay owner-device checks.
 
 ## New fixtures (read them, exact shapes)
 

@@ -1,0 +1,68 @@
+package br.com.cestinha.data
+
+import kotlinx.coroutines.suspendCancellableCoroutine
+import okhttp3.Call
+import okhttp3.Callback
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.Response
+import java.io.IOException
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
+
+class HttpStatusException(val statusCode: Int) : IOException("HTTP $statusCode")
+class InvalidResponseException(message: String) : IOException(message)
+
+class EspnNbaSource(
+    private val client: OkHttpClient,
+    private val parser: EspnParser = EspnParser(),
+    private val nowEpochMs: () -> Long = System::currentTimeMillis,
+) : NbaSource {
+    private val base = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba".toHttpUrl()
+
+    override suspend fun scoreboard(dayKey: String) = fetch("scoreboard", mapOf("dates" to dayKey), parser::scoreboard)
+    override suspend fun gameDetail(eventId: String) = fetch("summary", mapOf("event" to eventId), parser::detail)
+    override suspend fun teams() = fetch("teams", emptyMap(), parser::teams)
+    override suspend fun roster(abbreviation: String) = fetch("teams/${abbreviation.lowercase()}/roster", emptyMap(), parser::roster)
+    override suspend fun schedule(abbreviation: String) = fetch("teams/${abbreviation.lowercase()}/schedule", emptyMap()) { parser.schedule(it, abbreviation) }
+
+    override fun parseScoreboard(raw: String) = parser.scoreboard(raw)
+    override fun parseGameDetail(raw: String) = parser.detail(raw)
+    override fun parseTeams(raw: String) = parser.teams(raw)
+    override fun parseRoster(raw: String) = parser.roster(raw)
+    override fun parseSchedule(raw: String, abbreviation: String) = parser.schedule(raw, abbreviation)
+
+    private suspend fun <T> fetch(path: String, query: Map<String, String>, parse: (String) -> T): Fetched<T> {
+        val url = base.newBuilder().addPathSegments(path).apply {
+            query.forEach { (name, value) -> addQueryParameter(name, value) }
+        }.build()
+        val request = Request.Builder().url(url).header("User-Agent", "Cestinha/0.1 Android").build()
+        val body = client.newCall(request).awaitBody()
+        return Fetched(parse(body), Origin.NETWORK, nowEpochMs(), body)
+    }
+}
+
+private suspend fun Call.awaitBody(): String = suspendCancellableCoroutine { continuation ->
+    continuation.invokeOnCancellation { cancel() }
+    enqueue(object : Callback {
+        override fun onFailure(call: Call, e: IOException) {
+            if (continuation.isActive) continuation.resumeWithException(e)
+        }
+
+        override fun onResponse(call: Call, response: Response) {
+            response.use {
+                if (!response.isSuccessful) {
+                    if (continuation.isActive) continuation.resumeWithException(HttpStatusException(response.code))
+                    return
+                }
+                val body = response.body?.string()
+                if (body == null) {
+                    if (continuation.isActive) continuation.resumeWithException(InvalidResponseException("Empty response"))
+                } else if (continuation.isActive) {
+                    continuation.resume(body)
+                }
+            }
+        }
+    })
+}

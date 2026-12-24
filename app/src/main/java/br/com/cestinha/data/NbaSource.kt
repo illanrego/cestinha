@@ -1,0 +1,15 @@
+package br.com.cestinha.data
+
+interface NbaSource {
+    suspend fun scoreboard(dayKey: String): Fetched<Scoreboard>
+    suspend fun gameDetail(eventId: String): Fetched<GameDetail>
+    suspend fun teams(): Fetched<List<Team>>
+    suspend fun roster(abbreviation: String): Fetched<Roster>
+    suspend fun schedule(abbreviation: String): Fetched<TeamSchedule>
+
+    fun parseScoreboard(raw: String): Scoreboard
+    fun parseGameDetail(raw: String): GameDetail
+    fun parseTeams(raw: String): List<Team>
+    fun parseRoster(raw: String): Roster
+    fun parseSchedule(raw: String, abbreviation: String): TeamSchedule
+}

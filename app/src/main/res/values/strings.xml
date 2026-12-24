@@ -1,3 +1,88 @@
 <resources>
     <string name="app_name">Cestinha</string>
+    <string name="games">Jogos</string>
+    <string name="teams">Times</string>
+    <string name="game">Jogo</string>
+    <string name="name">Nome</string>
+    <string name="live">AO VIVO</string>
+    <string name="end_period">FIM DO PERÍODO</string>
+    <string name="overtime">PROR</string>
+    <string name="final_status">ENCERRADO</string>
+    <string name="postponed">ADIADO</string>
+    <string name="canceled">CANCELADO</string>
+    <string name="status_unavailable">STATUS INDISPONÍVEL</string>
+    <string name="today">Hoje</string>
+    <string name="yesterday">Ontem</string>
+    <string name="tomorrow">Amanhã</string>
+    <string name="period_score">Placar por período</string>
+    <string name="leaders">Líderes</string>
+    <string name="comparison">Comparação</string>
+    <string name="boxscore">Boxscore</string>
+    <string name="points">Pontos</string>
+    <string name="rebounds">Rebotes</string>
+    <string name="assists">Assistências</string>
+    <string name="turnovers">Erros</string>
+    <string name="field_goals" formatted="false">FG%</string>
+    <string name="three_points" formatted="false">3P%</string>
+    <string name="upcoming">Próximos</string>
+    <string name="results">Resultados</string>
+    <string name="roster">Elenco</string>
+    <string name="coach">Técnico</string>
+    <string name="guard">Armador</string>
+    <string name="forward">Ala</string>
+    <string name="center">Pivô</string>
+    <string name="try_again">Tentar de novo</string>
+    <string name="offline_data">Sem conexão · dados de %s</string>
+    <string name="refresh_failed">Não foi possível atualizar</string>
+    <string name="empty_day">Nenhum jogo neste dia.</string>
+    <string name="not_started">Ainda não começou</string>
+    <string name="broadcast">Transmissão</string>
+    <string name="venue">Local</string>
+    <string name="record">Registro</string>
+    <string name="scheduled">AGENDADO</string>
+    <string name="back">Voltar</string>
+    <string name="refresh">Atualizar</string>
+    <string name="scoreboard_date">%1$s, %2$d de %3$s</string>
+    <string name="game_matchup">%1$s × %2$s</string>
+    <string name="matchup_separator">×</string>
+    <string name="live_detail">%1$s · %2$s %3$s</string>
+    <string name="leader_value">%1$s · %2$s</string>
+    <string name="score_pair">%1$s–%2$s</string>
+    <string name="period_number">%dº</string>
+    <string name="quarter_short">%dº</string>
+    <string name="overtime_short">PR%d</string>
+    <string name="minutes_short">MIN</string>
+    <string name="points_short">PTS</string>
+    <string name="rebounds_short">REB</string>
+    <string name="assists_short">AST</string>
+    <string name="starter">Titular</string>
+    <string name="bench">Banco</string>
+    <string name="win_short">V</string>
+    <string name="loss_short">D</string>
+    <string name="versus">vs</string>
+    <string name="at">@</string>
+    <string name="jersey_number">#%s</string>
+    <string name="player_meta">%1$s · %2$s · %3$s</string>
+    <string name="detail_stats">FG %1$s · 3PT %2$s · FT %3$s · STL %4$s · BLK %5$s · TO %6$s · PF %7$s · +/− %8$s</string>
+    <string name="attendance">Público</string>
+    <string name="did_not_play">Não jogou</string>
+    <string name="coach_decision">Decisão técnica</string>
+    <string name="no_upcoming">Nenhum próximo jogo.</string>
+    <string name="no_results">Nenhum resultado.</string>
+    <plurals name="live_games">
+        <item quantity="one">%d JOGO AO VIVO</item>
+        <item quantity="other">%d JOGOS AO VIVO</item>
+    </plurals>
+    <plurals name="scheduled_games">
+        <item quantity="one">%d JOGO AGENDADO</item>
+        <item quantity="other">%d JOGOS AGENDADOS</item>
+    </plurals>
+    <plurals name="finished_games">
+        <item quantity="one">%d JOGO ENCERRADO</item>
+        <item quantity="other">%d JOGOS ENCERRADOS</item>
+    </plurals>
+    <plurals name="age_years">
+        <item quantity="one">%d ano</item>
+        <item quantity="other">%d anos</item>
+    </plurals>
 </resources>

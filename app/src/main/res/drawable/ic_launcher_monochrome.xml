@@ -3,12 +3,8 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Simplified single-colour mark for themed icons and the status bar. -->
     <path
+        android:fillType="evenOdd"
         android:fillColor="#FFFFFF"
-        android:pathData="M54,28a26,26 0 1,0 0.01,0z" />
-    <path
-        android:strokeColor="#000000"
-        android:strokeWidth="5"
-        android:pathData="M28,54h52M54,28v52" />
+        android:pathData="M54,27a27,27 0,1 0,0.01 0z M52,27h4v54h-4z M27,52h54v4h-54z" />
 </vector>

@@ -6,6 +6,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
+import java.util.Locale
 
 class DomainHelpersTest {
     @Test fun `NBA day key observes Eastern midnight and DST`() {
@@ -43,7 +44,7 @@ class DomainHelpersTest {
     }
 
     @Test fun `height converts to metres with Brazilian comma`() {
-        assertEquals("1,88 m", formatHeightMetres(74.0))
+        assertEquals("1,88 m", formatHeightMetres(74.0, Locale("pt", "BR")))
     }
 
     @Test fun `schedule split ignores live and sorts by status`() {

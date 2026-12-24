@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -44,13 +45,23 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import br.com.cestinha.R
 import br.com.cestinha.data.ConferenceStandings
 import br.com.cestinha.data.PlayoffZone
 import br.com.cestinha.data.StandingEntry
 import br.com.cestinha.data.Team
 import br.com.cestinha.data.playoffZone
+import br.com.cestinha.data.SeasonPhase
+import br.com.cestinha.data.SeasonInfo
+import br.com.cestinha.data.seasonSnapshot
+import br.com.cestinha.data.formatWinPercentage
+import br.com.cestinha.data.formatGamesBehind
+import br.com.cestinha.data.nbaZone
+import br.com.cestinha.data.ordinal
 import br.com.cestinha.ui.UiState
+import br.com.cestinha.ui.appLocale
+import br.com.cestinha.ui.shortDate
 import br.com.cestinha.ui.components.DataNotices
 import br.com.cestinha.ui.components.ErrorCard
 import br.com.cestinha.ui.components.SkeletonCards
@@ -71,9 +82,14 @@ fun TabelaScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val selected by viewModel.conference.collectAsStateWithLifecycle()
+    val now by viewModel.now.collectAsStateWithLifecycle()
     val content = state as? UiState.Content
     val eastState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
     val westState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
+    LifecycleResumeEffect(viewModel) {
+        viewModel.recomputeNow()
+        onPauseOrDispose { }
+    }
     PullToRefreshBox(
         isRefreshing = content?.refreshing == true,
         onRefresh = viewModel::refresh,
@@ -81,8 +97,6 @@ fun TabelaScreen(
     ) {
         Column(Modifier.fillMaxSize()) {
             TabelaHeader(content?.data?.standings?.season, onBracket)
-            ConferenceTabs(selected, viewModel::selectConference)
-            ZoneLegend()
             DataNotices(
                 stale = content?.stale == true,
                 staleAt = content?.staleAt,
@@ -109,6 +123,10 @@ fun TabelaScreen(
                             ?.firstOrNull { it.abbreviation == selected.abbreviation }
                         StandingsList(
                             conference = conference,
+                            season = content?.data?.season,
+                            now = now,
+                            selected = selected,
+                            onConference = viewModel::selectConference,
                             state = if (selected == ConferenceSelection.EAST) eastState else westState,
                             onTeam = onTeam,
                         )
@@ -180,13 +198,24 @@ private fun LegendItem(color: Color, label: String) {
 }
 
 @Composable
-private fun StandingsList(conference: ConferenceStandings?, state: LazyListState, onTeam: (Team) -> Unit) {
+private fun StandingsList(
+    conference: ConferenceStandings?,
+    season: SeasonInfo?,
+    now: java.time.Instant,
+    selected: ConferenceSelection,
+    onConference: (ConferenceSelection) -> Unit,
+    state: LazyListState,
+    onTeam: (Team) -> Unit,
+) {
     val entries = conference?.entries.orEmpty()
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         state = state,
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 10.dp, bottom = 24.dp),
     ) {
+        if (season != null) item(key = "season-phase") { SeasonPhaseCard(season, entries, now) }
+        item(key = "conference-tabs") { ConferenceTabs(selected, onConference) }
+        item(key = "zone-legend") { ZoneLegend() }
         if (entries.isEmpty()) {
             item {
                 Box(Modifier.fillParentMaxHeight(0.55f).fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -205,6 +234,7 @@ private fun StandingsList(conference: ConferenceStandings?, state: LazyListState
 
 @Composable
 private fun StandingRow(entry: StandingEntry, onTeam: (Team) -> Unit) {
+    val locale = appLocale()
     val zone = playoffZone(entry.seed)
     val zoneLabel = stringResource(
         when (zone) {
@@ -215,16 +245,17 @@ private fun StandingRow(entry: StandingEntry, onTeam: (Team) -> Unit) {
     )
     val description = stringResource(
         R.string.standing_row_description,
-        entry.seed,
+        ordinal(entry.seed, locale),
         entry.team.displayName,
         entry.wins,
         entry.losses,
         zoneLabel,
     )
-    val secondary = if (entry.gamesBehind == "—") entry.team.location else stringResource(
+    val gamesBehind = formatGamesBehind(entry.gamesBehind, locale)
+    val secondary = if (entry.gamesBehind == null) entry.team.location else stringResource(
         R.string.standing_secondary,
         entry.team.location,
-        stringResource(R.string.games_behind, entry.gamesBehind),
+        stringResource(R.string.games_behind, gamesBehind),
     )
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { onTeam(entry.team) }
@@ -264,7 +295,63 @@ private fun StandingRow(entry: StandingEntry, onTeam: (Team) -> Unit) {
                 fontWeight = FontWeight.SemiBold,
                 style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"),
             )
-            Text(entry.winPct, color = TextMuted, fontSize = 12.sp, style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
+            Text(formatWinPercentage(entry.wins, entry.losses, locale), color = TextMuted, fontSize = 12.sp, style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum"))
         }
     }
+}
+
+@Composable
+private fun SeasonPhaseCard(info: SeasonInfo, entries: List<StandingEntry>, now: java.time.Instant) {
+    val snapshot = seasonSnapshot(info, entries, now, nbaZone)
+    if (snapshot.phase == SeasonPhase.UNKNOWN) return
+    val locale = appLocale()
+    val title = stringResource(when (snapshot.phase) {
+        SeasonPhase.PRESEASON -> R.string.phase_preseason
+        SeasonPhase.REGULAR -> R.string.phase_regular
+        SeasonPhase.PLAY_IN -> R.string.play_in
+        SeasonPhase.PLAYOFFS -> R.string.phase_playoffs
+        SeasonPhase.OFFSEASON -> R.string.phase_offseason
+        SeasonPhase.UNKNOWN -> R.string.season
+    })
+    Column(
+        Modifier.fillMaxWidth().padding(top = 10.dp).clip(RoundedCornerShape(22.dp)).background(Surface).padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(stringResource(R.string.season_phase), color = TextMuted, style = MaterialTheme.typography.labelSmall)
+        Text(title, style = MaterialTheme.typography.titleLarge)
+        val regular = stringResource(R.string.phase_regular)
+        val playIn = info.playInStart?.let { stringResource(R.string.phase_step, stringResource(R.string.play_in), shortDate(it, locale, nbaZone)) }.orEmpty()
+        val playoffs = info.playoffsStart?.let { stringResource(R.string.phase_step, stringResource(R.string.phase_playoffs), shortDate(it, locale, nbaZone)) }.orEmpty()
+        val postseasonEnd = info.playoffsEnd?.let { stringResource(R.string.phase_step, stringResource(R.string.postseason_ends), shortDate(it, locale, nbaZone)) }.orEmpty()
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PhaseStep(regular, snapshot.phase == SeasonPhase.REGULAR, Modifier.weight(1f))
+            PhaseStep(playIn, snapshot.phase == SeasonPhase.PLAY_IN, Modifier.weight(1f))
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PhaseStep(playoffs, snapshot.phase == SeasonPhase.PLAYOFFS, Modifier.weight(1f))
+            PhaseStep(postseasonEnd, snapshot.phase == SeasonPhase.OFFSEASON, Modifier.weight(1f))
+        }
+        val playInDays = snapshot.daysToPlayIn ?: 0
+        val playoffsDays = snapshot.daysToPlayoffs ?: 0
+        val playInText = if (playInDays == 0L) stringResource(R.string.play_in_starts_today)
+            else pluralStringResource(R.plurals.days_to_play_in, playInDays.toInt(), playInDays)
+        val playoffsText = if (playoffsDays == 0L) stringResource(R.string.playoffs_start_today)
+            else pluralStringResource(R.plurals.days_to_playoffs, playoffsDays.toInt(), playoffsDays)
+        val countdown = when (snapshot.phase) {
+            SeasonPhase.PRESEASON, SeasonPhase.REGULAR -> stringResource(R.string.countdown_pair, playInText, playoffsText)
+            SeasonPhase.PLAY_IN -> stringResource(R.string.countdown_pair, stringResource(R.string.play_in_underway), playoffsText)
+            SeasonPhase.PLAYOFFS -> stringResource(R.string.playoffs_underway)
+            SeasonPhase.OFFSEASON -> stringResource(R.string.season_complete)
+            SeasonPhase.UNKNOWN -> ""
+        }
+        Text(countdown, fontSize = 13.sp, lineHeight = 18.sp)
+        snapshot.gamesPlayedAvg?.let { played ->
+            Text(stringResource(R.string.season_progress, played, snapshot.gamesRemainingAvg ?: 0), color = TextMuted, fontSize = 13.sp)
+        }
+    }
+}
+
+@Composable
+private fun PhaseStep(label: String, active: Boolean, modifier: Modifier = Modifier) {
+    Text(label, modifier.clip(RoundedCornerShape(12.dp)).background(if (active) Accent.copy(alpha = .18f) else Hairline.copy(alpha = .55f)).padding(9.dp), color = if (active) Accent else TextMuted, fontSize = 12.sp)
 }

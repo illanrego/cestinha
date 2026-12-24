@@ -46,6 +46,8 @@ import br.com.cestinha.data.StatusKind
 import br.com.cestinha.data.Team
 import br.com.cestinha.data.normalizedTeamColor
 import br.com.cestinha.data.statusKind
+import br.com.cestinha.data.formatTipOff
+import br.com.cestinha.ui.appLocale
 import br.com.cestinha.ui.theme.Accent
 import br.com.cestinha.ui.theme.Danger
 import br.com.cestinha.ui.theme.Surface
@@ -55,7 +57,6 @@ import coil3.compose.AsyncImage
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 fun Team.color(): Color = Color(0xFF000000 or normalizedTeamColor(color).toLong())
 
@@ -97,7 +98,7 @@ fun StatusPill(game: Game, stale: Boolean, modifier: Modifier = Modifier) {
         StatusKind.LIVE -> liveLabel(status)
         StatusKind.END_PERIOD -> stringResource(R.string.end_period)
         StatusKind.FINAL -> stringResource(R.string.final_status)
-        StatusKind.SCHEDULED -> DateTimeFormatter.ofPattern("HH:mm", Locale("pt", "BR")).withZone(ZoneId.systemDefault()).format(game.start)
+        StatusKind.SCHEDULED -> formatTipOff(game.start, appLocale())
         StatusKind.POSTPONED -> stringResource(R.string.postponed)
         StatusKind.CANCELED -> stringResource(R.string.canceled)
         StatusKind.UNKNOWN -> stringResource(R.string.status_unavailable)
@@ -136,8 +137,9 @@ fun DataNotices(stale: Boolean, staleAt: Long?, refreshFailed: Boolean, modifier
             val instant = Instant.ofEpochMilli(staleAt)
             val zone = ZoneId.systemDefault()
             val sameDay = instant.atZone(zone).toLocalDate() == java.time.LocalDate.now(zone)
-            val format = if (sameDay) "HH:mm" else "dd MMM, HH:mm"
-            val value = DateTimeFormatter.ofPattern(format, Locale("pt", "BR")).withZone(zone).format(instant)
+            val locale = appLocale()
+            val pattern = if (sameDay) "HH:mm" else if (locale.language == "pt") "dd MMM, HH:mm" else "MMM d, HH:mm"
+            val value = DateTimeFormatter.ofPattern(pattern, locale).withZone(zone).format(instant)
             Text(stringResource(R.string.offline_data, value), color = TextMuted, style = MaterialTheme.typography.bodyMedium)
         }
         if (refreshFailed) Text(stringResource(R.string.refresh_failed), color = Danger, style = MaterialTheme.typography.bodyMedium)

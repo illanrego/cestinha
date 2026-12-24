@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 
 class GameViewModel(
     private val repository: NbaRepositoryContract,
@@ -43,6 +44,8 @@ class GameViewModel(
                 }
                 val detail = previous?.data?.mergeMissing(fetched.data) ?: fetched.data
                 _state.value = fetched.content(detail)
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: Throwable) {
                 _state.value = previous?.copy(refreshing = false, refreshFailed = true) ?: UiState.Error(error)
             }

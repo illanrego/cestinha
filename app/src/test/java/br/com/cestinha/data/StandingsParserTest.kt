@@ -10,6 +10,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class StandingsParserTest {
     private val parser = EspnParser()
@@ -27,8 +28,14 @@ class StandingsParserTest {
         assertEquals("BOS", bos.team.abbreviation)
         assertEquals(22, bos.wins)
         assertEquals(8, bos.losses)
-        assertEquals("—", bos.gamesBehind)
-        assertEquals("73,3%", bos.winPct)
+        assertNull(bos.gamesBehind)
+        assertEquals("73,3%", formatWinPercentage(bos.wins, bos.losses, Locale("pt", "BR")))
+        assertEquals(2027, standings.seasonYear)
+        assertEquals("12-2", bos.homeRecord)
+        assertEquals("10-6", bos.roadRecord)
+        assertEquals(113.6, bos.pointsFor!!, 0.0)
+        assertEquals(104.5, bos.pointsAgainst!!, 0.0)
+        assertEquals(9.1, bos.differential!!, 0.0001)
         assertEquals("W10", bos.streak)
         assertEquals(listOf("NY", "CLE", "CHI", "IND"), east.entries.filter { it.seed in 7..10 }.map { it.team.abbreviation })
         assertTrue(bos.team.logo?.startsWith("https://") == true)
@@ -69,8 +76,8 @@ class StandingsParserTest {
         val entry = standings.conferences.single().entries.single()
         assertNull(standings.season)
         assertNull(entry.team.logo)
-        assertEquals("—", entry.winPct)
-        assertEquals("—", entry.gamesBehind)
+        assertNull(entry.winPctValue)
+        assertNull(entry.gamesBehind)
         assertEquals("7-3", entry.lastTen)
         assertEquals("AAA", entry.team.shortName)
     }

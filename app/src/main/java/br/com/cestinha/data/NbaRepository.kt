@@ -16,6 +16,8 @@ interface NbaRepositoryContract {
     suspend fun roster(abbreviation: String): Fetched<Roster>
     suspend fun schedule(abbreviation: String): Fetched<TeamSchedule>
     suspend fun standings(): Fetched<Standings>
+    suspend fun divisions(): Fetched<List<DivisionStandings>>
+    suspend fun season(year: Int): Fetched<SeasonInfo>
 }
 
 class NbaRepository(
@@ -46,25 +48,28 @@ class NbaRepository(
         parse = source::parseRoster,
     )
 
-    override suspend fun schedule(abbreviation: String): Fetched<TeamSchedule> {
-        val fetched = cached(
+    override suspend fun schedule(abbreviation: String): Fetched<TeamSchedule> = cached(
             key = "/teams/${abbreviation.lowercase()}/schedule",
             network = { source.schedule(abbreviation) },
             parse = { source.parseSchedule(it, abbreviation) },
         )
-        val catalog = try { teams().data.associateBy(Team::id) } catch (_: Exception) { emptyMap() }
-        if (catalog.isEmpty()) return fetched
-        return fetched.copy(data = fetched.data.copy(games = fetched.data.games.map { game ->
-            game.copy(competitors = game.competitors.map { competitor ->
-                competitor.copy(team = catalog[competitor.team.id] ?: competitor.team)
-            })
-        }))
-    }
 
     override suspend fun standings(): Fetched<Standings> = cached(
         key = "/standings",
         network = source::standings,
         parse = source::parseStandings,
+    )
+
+    override suspend fun divisions(): Fetched<List<DivisionStandings>> = cached(
+        key = "/standings-divisions",
+        network = source::divisions,
+        parse = source::parseDivisions,
+    )
+
+    override suspend fun season(year: Int): Fetched<SeasonInfo> = cached(
+        key = "/season-$year",
+        network = { source.season(year) },
+        parse = source::parseSeason,
     )
 
     private suspend fun <T> cached(

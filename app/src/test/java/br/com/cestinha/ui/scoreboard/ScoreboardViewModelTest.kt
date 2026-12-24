@@ -11,6 +11,8 @@ import br.com.cestinha.data.Scoreboard
 import br.com.cestinha.data.Team
 import br.com.cestinha.data.TeamSchedule
 import br.com.cestinha.data.Standings
+import br.com.cestinha.data.DivisionStandings
+import br.com.cestinha.data.SeasonInfo
 import br.com.cestinha.ui.UiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -77,6 +79,20 @@ class ScoreboardViewModelTest {
         assertEquals(1, repository.maxConcurrent)
         model.setResumed(false)
     }
+
+    @Test fun `Prime filter survives day changes and does not stop live polling`() = runTest(dispatcher) {
+        val repository = ViewModelRepository()
+        val clock = Clock.fixed(Instant.parse("2026-12-24T18:00:00Z"), ZoneOffset.UTC)
+        val model = ScoreboardViewModel(repository, "20261224", dispatcher, clock, pollIntervalMs = 100)
+        model.togglePrimeOnly()
+        model.selectDay("20261225")
+        model.selectDay("20261224")
+        model.setResumed(true)
+        advanceTimeBy(350)
+        assertTrue(model.primeOnly.value)
+        assertTrue(repository.calls >= 2)
+        model.setResumed(false)
+    }
 }
 
 private class ViewModelRepository : NbaRepositoryContract {
@@ -85,8 +101,10 @@ private class ViewModelRepository : NbaRepositoryContract {
     val delays = mutableMapOf<String, Long>()
     var concurrent = 0
     var maxConcurrent = 0
+    var calls = 0
 
     override suspend fun scoreboard(dayKey: String): Fetched<Scoreboard> {
+        calls++
         concurrent++
         maxConcurrent = maxOf(maxConcurrent, concurrent)
         try {
@@ -102,4 +120,6 @@ private class ViewModelRepository : NbaRepositoryContract {
     override suspend fun roster(abbreviation: String): Fetched<Roster> = error("unused")
     override suspend fun schedule(abbreviation: String): Fetched<TeamSchedule> = error("unused")
     override suspend fun standings(): Fetched<Standings> = error("unused")
+    override suspend fun divisions(): Fetched<List<DivisionStandings>> = error("unused")
+    override suspend fun season(year: Int): Fetched<SeasonInfo> = error("unused")
 }

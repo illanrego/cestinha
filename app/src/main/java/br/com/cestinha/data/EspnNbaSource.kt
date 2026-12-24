@@ -27,6 +27,18 @@ class EspnNbaSource(
     override suspend fun roster(abbreviation: String) = fetch("teams/${abbreviation.lowercase()}/roster", emptyMap(), parser::roster)
     override suspend fun schedule(abbreviation: String) = fetch("teams/${abbreviation.lowercase()}/schedule", emptyMap()) { parser.schedule(it, abbreviation) }
     override suspend fun standings() = fetchUrl(STANDINGS_URL.toHttpUrl(), parser::standings)
+    override suspend fun divisions() = fetchUrl(
+        STANDINGS_URL.toHttpUrl().newBuilder().addQueryParameter("level", "3").build(),
+        parser::divisions,
+    )
+    override suspend fun season(year: Int): Fetched<SeasonInfo> {
+        val root = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba/seasons/$year/types"
+        val regular = requestBody("$root/2".toHttpUrl())
+        val playIn = requestBody("$root/5".toHttpUrl())
+        val playoffs = requestBody("$root/3".toHttpUrl())
+        val envelope = parser.seasonEnvelope(regular, playIn, playoffs)
+        return Fetched(parser.season(envelope), Origin.NETWORK, nowEpochMs(), envelope)
+    }
 
     override fun parseScoreboard(raw: String) = parser.scoreboard(raw)
     override fun parseGameDetail(raw: String) = parser.detail(raw)
@@ -34,6 +46,8 @@ class EspnNbaSource(
     override fun parseRoster(raw: String) = parser.roster(raw)
     override fun parseSchedule(raw: String, abbreviation: String) = parser.schedule(raw, abbreviation)
     override fun parseStandings(raw: String) = parser.standings(raw)
+    override fun parseDivisions(raw: String) = parser.divisions(raw)
+    override fun parseSeason(raw: String) = parser.season(raw)
 
     private suspend fun <T> fetch(path: String, query: Map<String, String>, parse: (String) -> T): Fetched<T> {
         val url = base.newBuilder().addPathSegments(path).apply {
@@ -43,9 +57,13 @@ class EspnNbaSource(
     }
 
     private suspend fun <T> fetchUrl(url: okhttp3.HttpUrl, parse: (String) -> T): Fetched<T> {
-        val request = Request.Builder().url(url).header("User-Agent", "Cestinha/0.1 Android").build()
-        val body = client.newCall(request).awaitBody()
+        val body = requestBody(url)
         return Fetched(parse(body), Origin.NETWORK, nowEpochMs(), body)
+    }
+
+    private suspend fun requestBody(url: okhttp3.HttpUrl): String {
+        val request = Request.Builder().url(url).header("User-Agent", "Cestinha/0.1 Android").build()
+        return client.newCall(request).awaitBody()
     }
 }
 

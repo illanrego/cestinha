@@ -18,6 +18,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -52,12 +56,18 @@ import br.com.cestinha.data.PlayerLine
 import br.com.cestinha.data.TeamBoxscore
 import br.com.cestinha.data.TeamStats
 import br.com.cestinha.data.visibleScore
+import br.com.cestinha.data.formatTipOff
+import br.com.cestinha.data.TeamInjuries
+import br.com.cestinha.data.winProbabilityPercentages
+import br.com.cestinha.ui.appLocale
+import br.com.cestinha.ui.scheduleDate
 import br.com.cestinha.ui.UiState
 import br.com.cestinha.ui.components.DataNotices
 import br.com.cestinha.ui.components.ErrorCard
 import br.com.cestinha.ui.components.SkeletonCards
 import br.com.cestinha.ui.components.StatusPill
 import br.com.cestinha.ui.components.TeamLogo
+import br.com.cestinha.ui.components.PrimeVideoBadge
 import br.com.cestinha.ui.components.color
 import br.com.cestinha.ui.theme.Ground
 import br.com.cestinha.ui.theme.Hairline
@@ -65,8 +75,7 @@ import br.com.cestinha.ui.theme.Surface
 import br.com.cestinha.ui.theme.SurfaceHigh
 import br.com.cestinha.ui.theme.TextMuted
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
+import kotlin.math.roundToInt
 
 @Composable
 fun GameScreen(viewModel: GameViewModel, onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -108,6 +117,7 @@ private fun DetailTopBar(game: Game?, onBack: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun GameContent(detail: GameDetail, stale: Boolean) {
     val game = detail.game
@@ -118,7 +128,10 @@ private fun GameContent(detail: GameDetail, stale: Boolean) {
     ) {
         item { GameHero(game, stale) }
         if (game.status.isPre) item { Pregame(game) }
+        if (game.broadcasts.isNotEmpty()) item { BroadcastRow(game) }
+        if (game.status.isLive && detail.winProbabilityHome != null) item { WinProbability(detail) }
         if (!game.status.isPre && game.competitors.any { it.linescores.isNotEmpty() }) item { PeriodScore(game) }
+        if (detail.injuries.any { it.players.isNotEmpty() }) item { Injuries(detail.injuries) }
         if (detail.leaders.isNotEmpty()) item { Leaders(detail) }
         if (detail.boxes.any { it.stats != null }) item { Comparison(detail.boxes) }
         if (detail.boxes.isNotEmpty()) {
@@ -158,14 +171,67 @@ private fun HeroTeam(abbreviation: String, team: br.com.cestinha.data.Team, scor
 
 @Composable
 private fun Pregame(game: Game) {
-    val formatter = DateTimeFormatter.ofPattern("dd MMM · HH:mm", Locale("pt", "BR")).withZone(ZoneId.systemDefault())
+    val locale = appLocale()
     Panel {
         Text(stringResource(R.string.not_started), style = MaterialTheme.typography.titleMedium)
-        Text(formatter.format(game.start), color = TextMuted)
+        Text(stringResource(R.string.schedule_date_time, scheduleDate(game.start, locale), formatTipOff(game.start, locale)), color = TextMuted)
         game.venue?.let { InfoLine(stringResource(R.string.venue), it) }
-        if (game.broadcasts.isNotEmpty()) InfoLine(stringResource(R.string.broadcast), game.broadcasts.joinToString())
         game.competitors.forEach { competitor -> competitor.record?.let { InfoLine("${stringResource(R.string.record)} · ${competitor.team.abbreviation}", it) } }
     }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BroadcastRow(game: Game) {
+    val others = game.broadcasts.filterNot { it.equals("Prime Video", ignoreCase = true) }
+    SectionBlock(stringResource(R.string.broadcast)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (game.isPrimeVideo()) PrimeVideoBadge()
+            others.forEach { Text(it, color = TextMuted, fontSize = 13.sp) }
+        }
+    }
+}
+
+@Composable
+private fun WinProbability(detail: GameDetail) {
+    val home = detail.game.home ?: return
+    val away = detail.game.away ?: return
+    val (awayPercent, homePercent) = winProbabilityPercentages(detail.game, detail.winProbabilityHome) ?: return
+    SectionBlock(stringResource(R.string.win_probability)) {
+        Row(Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.team_probability, away.team.abbreviation, awayPercent), Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.team_probability, home.team.abbreviation, homePercent), fontWeight = FontWeight.SemiBold)
+        }
+        Box(
+            Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(home.team.color())
+                .drawBehind {
+                    if (awayPercent > 0) drawRect(away.team.color(), size = androidx.compose.ui.geometry.Size(size.width * awayPercent / 100f, size.height))
+                }
+        )
+    }
+}
+
+@Composable
+private fun Injuries(groups: List<TeamInjuries>) {
+    SectionBlock(stringResource(R.string.injuries)) {
+        groups.filter { it.players.isNotEmpty() }.forEach { group ->
+            Text(group.teamAbbreviation, color = TextMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            group.players.forEach { injury ->
+                val status = localizedInjuryStatus(injury.status)
+                Text(listOf(injury.displayName, status, injury.detail).filter(String::isNotBlank).joinToString(" · "), fontSize = 13.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun localizedInjuryStatus(raw: String): String = when (raw.trim().lowercase()) {
+    "day-to-day", "day to day" -> stringResource(R.string.injury_day_to_day)
+    "out" -> stringResource(R.string.injury_out)
+    "questionable" -> stringResource(R.string.injury_questionable)
+    "gtd", "game-time decision", "game time decision" -> stringResource(R.string.injury_game_time_decision)
+    "injured list", "il" -> stringResource(R.string.injury_list)
+    else -> raw
 }
 
 @Composable

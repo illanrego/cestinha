@@ -47,6 +47,11 @@ import br.com.cestinha.data.BracketSlot
 import br.com.cestinha.data.BracketSlotSource
 import br.com.cestinha.data.ConferenceStandings
 import br.com.cestinha.data.bracketMatchups
+import br.com.cestinha.data.seasonSnapshot
+import br.com.cestinha.data.nbaZone
+import br.com.cestinha.ui.appLocale
+import br.com.cestinha.ui.shortDate
+import br.com.cestinha.data.ordinal
 import br.com.cestinha.ui.UiState
 import br.com.cestinha.ui.components.DataNotices
 import br.com.cestinha.ui.components.ErrorCard
@@ -113,12 +118,12 @@ fun BracketScreen(viewModel: BracketViewModel, onBack: () -> Unit, modifier: Mod
 
 @Composable
 private fun BracketList(snapshot: StandingsSnapshot?) {
-    val locale = Locale("pt", "BR")
+    val locale = appLocale()
     val zone = ZoneId.systemDefault()
     val fetched = snapshot?.fetchedAtEpochMs?.let(Instant::ofEpochMilli)
     val timestamp = fetched?.let {
         val sameDay = it.atZone(zone).toLocalDate() == LocalDate.now(zone)
-        val pattern = if (sameDay) "HH:mm" else "dd MMM, HH:mm"
+        val pattern = if (sameDay) "HH:mm" else if (locale.language == "pt") "dd MMM, HH:mm" else "MMM d, HH:mm"
         DateTimeFormatter.ofPattern(pattern, locale).withZone(zone).format(it)
     }.orEmpty()
     val standings = snapshot?.standings
@@ -131,6 +136,20 @@ private fun BracketList(snapshot: StandingsSnapshot?) {
             Text(stringResource(R.string.projection), color = TextMuted, style = MaterialTheme.typography.labelSmall)
             Text(stringResource(R.string.projected_at, timestamp), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 4.dp))
             Text(stringResource(R.string.current_positions_assumption), color = TextMuted, fontSize = 13.sp, modifier = Modifier.padding(top = 8.dp))
+            snapshot?.season?.let { info ->
+                val entries = standings?.conferences?.firstOrNull { it.abbreviation == "East" }?.entries.orEmpty()
+                val season = seasonSnapshot(info, entries, snapshot.now, nbaZone)
+                val playInDate = info.playInStart?.let { shortDate(it, locale, nbaZone) }
+                val playoffsDate = info.playoffsStart?.let { shortDate(it, locale, nbaZone) }
+                if (playInDate != null && playoffsDate != null) {
+                    Text(
+                        stringResource(R.string.bracket_milestones, playInDate, season.daysToPlayIn ?: 0, playoffsDate, season.daysToPlayoffs ?: 0),
+                        color = TextMuted,
+                        fontSize = 13.sp,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                }
+            }
         }
         listOf("East" to R.string.east, "West" to R.string.west).forEach { (abbreviation, title) ->
             val conference = standings?.conferences?.firstOrNull { it.abbreviation == abbreviation }
@@ -198,7 +217,7 @@ private fun BracketSlotLine(slot: BracketSlot) {
     Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
         val entry = slot.entry
         if (entry != null && slot.seed != null) {
-            Text(stringResource(R.string.seed_number, slot.seed), color = TextMuted, fontSize = 13.sp, modifier = Modifier.width(38.dp))
+            Text(ordinal(slot.seed, appLocale()), color = TextMuted, fontSize = 13.sp, modifier = Modifier.width(38.dp))
             TeamLogo(entry.team, 28.dp, contentDescription = null)
             Text(entry.team.abbreviation, fontWeight = FontWeight.Bold, fontSize = 15.sp, modifier = Modifier.padding(start = 10.dp))
         } else {

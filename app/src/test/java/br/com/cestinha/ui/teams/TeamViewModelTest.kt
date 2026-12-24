@@ -9,6 +9,10 @@ import br.com.cestinha.data.Scoreboard
 import br.com.cestinha.data.Standings
 import br.com.cestinha.data.Team
 import br.com.cestinha.data.TeamSchedule
+import br.com.cestinha.data.DivisionStandings
+import br.com.cestinha.data.SeasonInfo
+import br.com.cestinha.data.ConferenceStandings
+import br.com.cestinha.data.StandingEntry
 import br.com.cestinha.ui.UiState
 import br.com.cestinha.ui.components.color
 import br.com.cestinha.ui.theme.SurfaceHigh
@@ -23,6 +27,7 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
+import org.junit.Assert.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class TeamViewModelTest {
@@ -46,11 +51,42 @@ class TeamViewModelTest {
         advanceUntilIdle()
         assertEquals(enriched, (model.state.value as UiState.Content).data.team)
     }
+
+    @Test fun `restored abbreviation route resolves catalog id before standings and divisions`() = runTest(dispatcher) {
+        val resolved = supplied.copy(color = "007A33")
+        val entry = StandingEntry(1, resolved, 22, 8)
+        val repository = TeamRepository(
+            catalog = listOf(resolved),
+            standings = Standings("2026-27", listOf(ConferenceStandings("Eastern", "East", listOf(entry)))),
+            divisions = listOf(DivisionStandings("Atlantic", "AT", "East", listOf(entry))),
+        )
+        val placeholder = supplied.copy(id = "")
+        val model = TeamViewModel(repository, placeholder, dispatcher)
+        advanceUntilIdle()
+        val page = (model.state.value as UiState.Content).data
+        assertEquals("1", page.team.id)
+        assertEquals(entry, page.standing)
+        assertEquals(1, page.divisionRank)
+        assertEquals("East", page.conferenceAbbreviation)
+    }
+
+    @Test fun `failed optional standings and divisions keep schedule and roster visible`() = runTest(dispatcher) {
+        val model = TeamViewModel(TeamRepository(optionalFails = true, catalog = listOf(supplied)), supplied, dispatcher)
+        advanceUntilIdle()
+        val state = model.state.value as UiState.Content
+        assertTrue(state.refreshFailed)
+        assertTrue(state.data.standingRefreshFailed)
+        assertTrue(state.data.divisionsRefreshFailed)
+        assertTrue(state.data.schedule != null && state.data.roster != null)
+    }
 }
 
 private class TeamRepository(
     private val catalogFails: Boolean = false,
     private val catalog: List<Team> = emptyList(),
+    private val standings: Standings = Standings(null, emptyList()),
+    private val divisions: List<DivisionStandings> = emptyList(),
+    private val optionalFails: Boolean = false,
 ) : NbaRepositoryContract {
     override suspend fun teams(): Fetched<List<Team>> {
         if (catalogFails) error("catalog unavailable")
@@ -58,7 +94,9 @@ private class TeamRepository(
     }
     override suspend fun schedule(abbreviation: String) = Fetched(TeamSchedule(abbreviation, emptyList()), Origin.NETWORK, 1L)
     override suspend fun roster(abbreviation: String) = Fetched(Roster(emptyList(), null), Origin.NETWORK, 1L)
-    override suspend fun standings(): Fetched<Standings> = error("unused")
+    override suspend fun standings(): Fetched<Standings> = if (optionalFails) error("standings") else Fetched(standings, Origin.NETWORK, 1L)
+    override suspend fun divisions(): Fetched<List<DivisionStandings>> = if (optionalFails) error("divisions") else Fetched(divisions, Origin.NETWORK, 1L)
+    override suspend fun season(year: Int): Fetched<SeasonInfo> = error("unused")
     override suspend fun scoreboard(dayKey: String): Fetched<Scoreboard> = error("unused")
     override suspend fun gameDetail(eventId: String): Fetched<GameDetail> = error("unused")
 }

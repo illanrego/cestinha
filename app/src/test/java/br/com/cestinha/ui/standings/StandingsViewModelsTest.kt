@@ -10,6 +10,8 @@ import br.com.cestinha.data.Scoreboard
 import br.com.cestinha.data.Standings
 import br.com.cestinha.data.Team
 import br.com.cestinha.data.TeamSchedule
+import br.com.cestinha.data.DivisionStandings
+import br.com.cestinha.data.SeasonInfo
 import br.com.cestinha.ui.UiState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -27,6 +29,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class StandingsViewModelsTest {
@@ -108,6 +111,34 @@ class StandingsViewModelsTest {
         assertEquals(2, repository.calls)
     }
 
+    @Test fun `table publishes standings while season remains independently pending`() = runTest(dispatcher) {
+        val repository = StandingsRepository().also {
+            it.next = Fetched(Standings("2026-27", emptyList(), seasonYear = 2027), Origin.NETWORK, 1L)
+            it.suspendSeason = true
+        }
+        val model = TabelaViewModel(repository, dispatcher)
+        runCurrent()
+        val state = model.state.value as UiState.Content
+        assertEquals("2026-27", state.data.standings.season)
+        assertEquals(null, state.data.season)
+        model.cancelRequests()
+        advanceUntilIdle()
+        assertEquals(1, repository.seasonCalls)
+    }
+
+    @Test fun `season failure hides only the season card`() = runTest(dispatcher) {
+        val repository = StandingsRepository().also {
+            it.next = Fetched(Standings("2026-27", emptyList(), seasonYear = 2027), Origin.NETWORK, 1L)
+            it.seasonFailure = IllegalStateException("season")
+        }
+        val model = TabelaViewModel(repository, dispatcher)
+        advanceUntilIdle()
+        val state = model.state.value as UiState.Content
+        assertEquals("2026-27", state.data.standings.season)
+        assertEquals(null, state.data.season)
+        assertTrue(state.data.seasonRefreshFailed)
+    }
+
     private fun sampleStandings(season: String) = Standings(season, emptyList())
 }
 
@@ -119,6 +150,9 @@ private class StandingsRepository : NbaRepositoryContract {
     var maxConcurrent = 0
     var cancelled = 0
     var calls = 0
+    var suspendSeason = false
+    var seasonFailure: Throwable? = null
+    var seasonCalls = 0
 
     override suspend fun standings(): Fetched<Standings> {
         calls++
@@ -139,4 +173,11 @@ private class StandingsRepository : NbaRepositoryContract {
     override suspend fun teams(): Fetched<List<Team>> = error("unused")
     override suspend fun roster(abbreviation: String): Fetched<Roster> = error("unused")
     override suspend fun schedule(abbreviation: String): Fetched<TeamSchedule> = error("unused")
+    override suspend fun divisions(): Fetched<List<DivisionStandings>> = error("unused")
+    override suspend fun season(year: Int): Fetched<SeasonInfo> {
+        seasonCalls++
+        if (suspendSeason) awaitCancellation()
+        seasonFailure?.let { throw it }
+        return Fetched(SeasonInfo(Instant.EPOCH, Instant.EPOCH, Instant.EPOCH, Instant.EPOCH, Instant.EPOCH, Instant.EPOCH), Origin.NETWORK, 1L)
+    }
 }

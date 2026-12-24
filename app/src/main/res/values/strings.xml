@@ -29,7 +29,7 @@
     <string name="standing_secondary">%1$s · %2$s</string>
     <string name="standing_record">%1$d–%2$d</string>
     <string name="seed_number">%dº</string>
-    <string name="standing_row_description">%1$dº, %2$s, %3$d vitórias e %4$d derrotas, %5$s</string>
+    <string name="standing_row_description">%1$s, %2$s, %3$d vitórias e %4$d derrotas, %5$s</string>
     <string name="game">Jogo</string>
     <string name="name">Nome</string>
     <string name="live">AO VIVO</string>
@@ -98,6 +98,52 @@
     <string name="coach_decision">Decisão técnica</string>
     <string name="no_upcoming">Nenhum próximo jogo.</string>
     <string name="no_results">Nenhum resultado.</string>
+    <string name="portuguese">Português</string>
+    <string name="english">Inglês</string>
+    <string name="language_separator" translatable="false">·</string>
+    <string name="prime_video" translatable="false">Prime Video</string>
+    <string name="prime_word" translatable="false">prime</string>
+    <string name="video_word" translatable="false"> video</string>
+    <string name="only">Só</string>
+    <string name="filter_on">Ativado</string>
+    <string name="filter_off">Desativado</string>
+    <string name="empty_prime_day">Nenhum jogo no Prime Video neste dia.</string>
+    <string name="schedule_date_time">%1$s · %2$s</string>
+    <string name="classification">Classificação</string>
+    <string name="classification_positions">%1$s no %2$s · %3$s na Divisão %4$s</string>
+    <string name="classification_conference">%1$s no %2$s</string>
+    <string name="classification_record">%1$d–%2$d · %3$s · GB %4$s</string>
+    <string name="classification_splits">Casa %1$s · Fora %2$s · Últimos 10 %3$s · Sequência %4$s</string>
+    <string name="classification_scoring">PPG %1$s · Contra %2$s · Saldo %3$s</string>
+    <string name="division_atlantic">Atlântico</string>
+    <string name="division_central">Central</string>
+    <string name="division_southeast">Sudeste</string>
+    <string name="division_northwest">Noroeste</string>
+    <string name="division_pacific">Pacífico</string>
+    <string name="division_southwest">Sudoeste</string>
+    <string name="season_phase">FASE DA TEMPORADA</string>
+    <string name="phase_preseason">Pré-temporada</string>
+    <string name="phase_regular">Temporada regular</string>
+    <string name="phase_playoffs">Playoffs</string>
+    <string name="phase_offseason">Entressafra</string>
+    <string name="postseason_ends">Fim dos playoffs</string>
+    <string name="phase_step">%1$s · %2$s</string>
+    <string name="countdown_pair">%1$s · %2$s</string>
+    <string name="play_in_starts_today">O Play-in começa hoje</string>
+    <string name="playoffs_start_today">Os Playoffs começam hoje</string>
+    <string name="play_in_underway">Play-in em andamento</string>
+    <string name="playoffs_underway">Playoffs em andamento</string>
+    <string name="season_complete">Temporada encerrada</string>
+    <string name="season_progress">Cada time joga 82 · média de %1$d jogos disputados, ~%2$d restam</string>
+    <string name="bracket_milestones">Play-in em %1$s (%2$d dias) · Playoffs em %3$s (%4$d dias)</string>
+    <string name="win_probability">Probabilidade de vitória</string>
+    <string name="team_probability">%1$s %2$d%%</string>
+    <string name="injuries">Desfalques</string>
+    <string name="injury_day_to_day">Dia a dia</string>
+    <string name="injury_out">Fora</string>
+    <string name="injury_questionable">Dúvida</string>
+    <string name="injury_game_time_decision">Decisão no dia</string>
+    <string name="injury_list">Lesionado</string>
     <plurals name="live_games">
         <item quantity="one">%d JOGO AO VIVO</item>
         <item quantity="other">%d JOGOS AO VIVO</item>
@@ -113,5 +159,13 @@
     <plurals name="age_years">
         <item quantity="one">%d ano</item>
         <item quantity="other">%d anos</item>
+    </plurals>
+    <plurals name="days_to_play_in">
+        <item quantity="one">Falta %d dia para o Play-in</item>
+        <item quantity="other">Faltam %d dias para o Play-in</item>
+    </plurals>
+    <plurals name="days_to_playoffs">
+        <item quantity="one">%d dia para os Playoffs</item>
+        <item quantity="other">%d dias para os Playoffs</item>
     </plurals>
 </resources>

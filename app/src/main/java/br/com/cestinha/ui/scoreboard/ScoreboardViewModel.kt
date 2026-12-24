@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
 import java.time.Clock
 
 class ScoreboardViewModel(
@@ -27,6 +28,8 @@ class ScoreboardViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow<UiState<Scoreboard>>(UiState.Loading)
     val state: StateFlow<UiState<Scoreboard>> = _state.asStateFlow()
+    private val _primeOnly = MutableStateFlow(false)
+    val primeOnly: StateFlow<Boolean> = _primeOnly.asStateFlow()
 
     var selectedDayKey: String = initialDayKey
         private set
@@ -34,6 +37,8 @@ class ScoreboardViewModel(
     private var pollJob: Job? = null
 
     init { refresh() }
+
+    fun togglePrimeOnly() { _primeOnly.value = !_primeOnly.value }
 
     fun selectDay(dayKey: String) {
         if (dayKey == selectedDayKey) return
@@ -61,6 +66,8 @@ class ScoreboardViewModel(
                     stale = result.origin == Origin.CACHE,
                     staleAt = result.fetchedAtEpochMs.takeIf { result.origin == Origin.CACHE },
                 )
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: Throwable) {
                 if (requestKey != selectedDayKey) return@launch
                 _state.value = previous?.copy(refreshing = false, refreshFailed = true) ?: UiState.Error(error)

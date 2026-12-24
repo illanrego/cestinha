@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Locale
 
 class StandingsHelpersTest {
     private val parser = EspnParser()
@@ -17,11 +18,11 @@ class StandingsHelpersTest {
     }
 
     @Test fun `win percentage and games behind use Brazilian formatting`() {
-        assertEquals("73,3%", formatWinPercentage(22, 8))
-        assertEquals("66,7%", formatWinPercentage(2, 1))
-        assertEquals("—", formatWinPercentage(0, 0))
-        assertEquals("—", formatGamesBehind("-"))
-        assertEquals("3,5", formatGamesBehind("3.5"))
+        assertEquals("73,3%", formatWinPercentage(22, 8, Locale("pt", "BR")))
+        assertEquals("66,7%", formatWinPercentage(2, 1, Locale("pt", "BR")))
+        assertEquals("—", formatWinPercentage(0, 0, Locale("pt", "BR")))
+        assertEquals("—", formatGamesBehind(null, Locale("pt", "BR")))
+        assertEquals("3,5", formatGamesBehind(3.5, Locale("pt", "BR")))
     }
 
     @Test fun `fixture bracket resolves both conferences by seed`() {
@@ -48,7 +49,7 @@ class StandingsHelpersTest {
     }
 
     private fun seedPair(matchup: BracketMatchup) = matchup.first.seed!! to matchup.second.seed!!
-    private fun entry(seed: Int) = StandingEntry(seed, team(seed), 0, 0, "—", "—", "", "", "", "", "")
+    private fun entry(seed: Int) = StandingEntry(seed = seed, team = team(seed), wins = 0, losses = 0)
     private fun team(seed: Int) = Team(seed.toString(), "T$seed", "Team $seed", "T$seed", "T$seed", "City", "", "", null)
     private fun fixture(): String = checkNotNull(javaClass.classLoader?.getResource("fixtures/standings.json")).readText()
 }

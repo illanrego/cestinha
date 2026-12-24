@@ -7,12 +7,14 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
 import kotlin.math.floor
 
 class EspnParser(
@@ -95,7 +97,30 @@ class EspnParser(
             TeamLeaders(team, entries)
         }
 
-        return GameDetail(game, boxes, leaders, info.nullableString("attendance"))
+        val winProbability = root.array("winprobability").lastOrNull()?.obj()
+            ?.element("homeWinPercentage")?.primitive()?.doubleOrNull
+            ?.takeIf(Double::isFinite)?.coerceIn(0.0, 1.0)
+        val injuries = root.array("injuries").mapNotNull { teamItem ->
+            val block = teamItem.obj()
+            val injuryTeam = block.obj("team")
+            val players = block.array("injuries").mapNotNull { injuryItem ->
+                val injury = injuryItem.obj()
+                val name = injury.obj("athlete").string("displayName").trim()
+                if (name.isBlank()) return@mapNotNull null
+                Injury(
+                    displayName = name,
+                    status = (injury.nullableString("status") ?: injury.obj("type").nullableString("description")).orEmpty().trim(),
+                    detail = injury.obj("details").nullableString("detail").orEmpty().trim(),
+                )
+            }
+            if (players.isEmpty()) null else TeamInjuries(
+                teamId = injuryTeam.string("id"),
+                teamAbbreviation = injuryTeam.string("abbreviation"),
+                players = players,
+            )
+        }
+
+        return GameDetail(game, boxes, leaders, info.nullableString("attendance"), winProbability, injuries)
     }
 
     fun teams(raw: String): List<Team> {
@@ -147,8 +172,52 @@ class EspnParser(
                 entries = entries.filter { it.seed in 1..15 && seedCounts[it.seed] == 1 }.sortedBy(StandingEntry::seed),
             )
         }
-        return Standings(root.obj("season").nullableString("displayName"), conferences)
+        return Standings(
+            season = root.obj("season").nullableString("displayName"),
+            conferences = conferences,
+            seasonYear = root.obj("season").element("year")?.primitive()?.intOrNull,
+        )
     }
+
+    fun divisions(raw: String): List<DivisionStandings> {
+        val root = root(raw)
+        val conferences = root["children"] as? JsonArray ?: error("Division standings has no conferences")
+        return conferences.flatMap { conferenceItem ->
+            val conference = conferenceItem.obj()
+            conference.array("children").mapNotNull { divisionItem ->
+                val division = divisionItem.obj()
+                val entries = division.obj("standings").array("entries").mapNotNull { standingEntry(it.obj()) }
+                DivisionStandings(
+                    name = division.string("name"),
+                    abbreviation = division.string("abbreviation"),
+                    conferenceAbbreviation = conference.string("abbreviation"),
+                    entries = divisionPositions(entries),
+                ).takeIf { it.name.isNotBlank() }
+            }
+        }
+    }
+
+    fun season(raw: String): SeasonInfo {
+        val envelope = root(raw)
+        if (!envelope.containsKey("regular") || !envelope.containsKey("playIn") || !envelope.containsKey("playoffs")) {
+            error("Malformed season envelope")
+        }
+        fun dates(key: String): Pair<java.time.Instant?, java.time.Instant?> {
+            val payload = envelope[key] as? JsonObject ?: error("Malformed season envelope: $key")
+            fun parsed(field: String): java.time.Instant? = payload.nullableString(field)?.takeIf(String::isNotBlank)?.let(::parseEspnInstant)
+            return parsed("startDate") to parsed("endDate")
+        }
+        val regular = dates("regular")
+        val playIn = dates("playIn")
+        val playoffs = dates("playoffs")
+        return SeasonInfo(regular.first, regular.second, playIn.first, playIn.second, playoffs.first, playoffs.second)
+    }
+
+    fun seasonEnvelope(regular: String, playIn: String, playoffs: String): String = buildJsonObject {
+        put("regular", json.parseToJsonElement(regular))
+        put("playIn", json.parseToJsonElement(playIn))
+        put("playoffs", json.parseToJsonElement(playoffs))
+    }.toString()
 
     private fun standingEntry(obj: JsonObject): StandingEntry? {
         val stats = obj.array("stats").mapNotNull { element ->
@@ -160,6 +229,8 @@ class EspnParser(
         val wins = integralStat(stats["wins"]) ?: 0
         val losses = integralStat(stats["losses"]) ?: 0
         fun display(name: String): String = stats[name]?.nullableString("displayValue").orEmpty()
+        fun number(name: String): Double? = stats[name]?.element("value")?.primitive()?.doubleOrNull
+            ?: display(name).trim().replace(',', '.').removePrefix("+").toDoubleOrNull()
         val team = team(obj.obj("team"))
         if (team.id.isBlank() || team.abbreviation.isBlank()) return null
         return StandingEntry(
@@ -167,13 +238,15 @@ class EspnParser(
             team = team,
             wins = wins,
             losses = losses,
-            winPct = formatWinPercentage(wins, losses),
-            gamesBehind = formatGamesBehind(display("gamesBehind")),
+            winPctValue = number("winPercent"),
+            gamesBehind = display("gamesBehind").takeUnless { it.isBlank() || it == "-" }?.replace(',', '.')?.toDoubleOrNull(),
             streak = display("streak"),
             lastTen = display("Last Ten Games"),
-            pointsFor = display("avgPointsFor"),
-            pointsAgainst = display("avgPointsAgainst"),
-            differential = display("differential"),
+            homeRecord = display("Home"),
+            roadRecord = display("Road"),
+            pointsFor = number("avgPointsFor"),
+            pointsAgainst = number("avgPointsAgainst"),
+            differential = number("differential"),
         )
     }
 
@@ -193,26 +266,34 @@ class EspnParser(
             status = status,
             competitors = competitors,
             venue = competition.obj("venue").nullableString("fullName"),
-            broadcasts = competition.array("broadcasts").flatMap { it.obj().array("names").map(JsonElement::text) }.distinct(),
+            broadcasts = broadcasts(competition),
         )
     }
 
     private fun summaryGame(header: JsonObject, competition: JsonObject): Game {
         val status = status(competition.obj("status"))
         val competitors = competition.array("competitors").map { competitor(it.obj(), status, summary = true) }
-        val broadcasts = competition.array("broadcasts").mapNotNull {
-            val item = it.obj()
-            item.obj("media").nullableString("shortName") ?: item.nullableString("shortName")
-        }.distinct()
         return Game(
             id = header.string("id"),
             start = parseEspnInstant(competition.string("date")),
             status = status,
             competitors = competitors,
             venue = null,
-            broadcasts = broadcasts,
+            broadcasts = broadcasts(competition),
         )
     }
+
+    private fun broadcasts(competition: JsonObject): List<String> = competition.array("broadcasts")
+        .flatMap { element ->
+            val item = element.obj()
+            item.array("names").map(JsonElement::text) + listOfNotNull(
+                item.obj("media").nullableString("shortName"),
+                item.nullableString("shortName"),
+            )
+        }
+        .map(String::trim)
+        .filter(String::isNotBlank)
+        .distinct()
 
     private fun competitor(obj: JsonObject, status: GameStatus, summary: Boolean): Competitor {
         val team = team(obj.obj("team"))

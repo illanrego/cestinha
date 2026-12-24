@@ -117,10 +117,14 @@ private class FakeSource(private val parser: EspnParser) : NbaSource {
         failure?.let { throw it }
         return Fetched(parser.standings(standingsRaw), Origin.NETWORK, 1234L, standingsRaw)
     }
+    override suspend fun divisions(): Fetched<List<DivisionStandings>> = error("unused")
+    override suspend fun season(year: Int): Fetched<SeasonInfo> = error("unused")
     override fun parseScoreboard(raw: String) = parser.scoreboard(raw)
     override fun parseGameDetail(raw: String) = parser.detail(raw)
     override fun parseTeams(raw: String) = parser.teams(raw)
     override fun parseRoster(raw: String) = parser.roster(raw)
     override fun parseSchedule(raw: String, abbreviation: String) = parser.schedule(raw, abbreviation)
     override fun parseStandings(raw: String) = parser.standings(raw)
+    override fun parseDivisions(raw: String) = parser.divisions(raw)
+    override fun parseSeason(raw: String) = parser.season(raw)
 }

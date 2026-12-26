@@ -33,6 +33,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import br.com.cestinha.data.Team
 import br.com.cestinha.ui.FavoritesUiState
+import br.com.cestinha.ui.about.AboutScreen
+import br.com.cestinha.ui.about.AboutViewModel
 import br.com.cestinha.ui.LocalFavorites
 import br.com.cestinha.ui.components.AppIcons
 import br.com.cestinha.ui.game.GameScreen
@@ -113,6 +115,7 @@ private fun CestinhaContent(nav: AppNav, container: AppContainer) {
                             model.selectDay(date.format(DateTimeFormatter.BASIC_ISO_DATE))
                         },
                         onGame = { nav.push(Screen.Game(it)) },
+                        onAbout = { nav.push(Screen.About) },
                         modifier = Modifier.padding(padding),
                     )
                 }
@@ -145,6 +148,12 @@ private fun CestinhaContent(nav: AppNav, container: AppContainer) {
                 BracketViewModel(container.repository)
             }
             BracketScreen(model, onBack = { nav.pop() })
+        }
+        Screen.About -> {
+            val model: AboutViewModel = viewModel(viewModelStoreOwner = entry, key = "about-${entry.id}") {
+                AboutViewModel(container.updateChecker)
+            }
+            AboutScreen(model, onBack = { nav.pop() })
         }
         is Screen.Game -> {
             val model: GameViewModel = viewModel(viewModelStoreOwner = entry, key = "game-${entry.id}") { GameViewModel(container.repository, screen.eventId) }

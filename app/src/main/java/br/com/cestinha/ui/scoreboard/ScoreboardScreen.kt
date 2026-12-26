@@ -114,6 +114,7 @@ fun ScoreboardScreen(
     selectedDate: LocalDate,
     onDateSelected: (LocalDate) -> Unit,
     onGame: (String) -> Unit,
+    onAbout: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -140,7 +141,7 @@ fun ScoreboardScreen(
         modifier = modifier.fillMaxSize(),
     ) {
         Column(Modifier.fillMaxSize()) {
-            ScoreboardHeader(selectedDate, today, onDateSelected, primeOnly, viewModel::togglePrimeOnly)
+            ScoreboardHeader(selectedDate, today, onDateSelected, primeOnly, viewModel::togglePrimeOnly, onAbout)
             DataNotices(
                 stale = content?.stale == true,
                 staleAt = content?.staleAt,
@@ -187,12 +188,16 @@ private fun ScoreboardHeader(
     onDateSelected: (LocalDate) -> Unit,
     primeOnly: Boolean,
     onPrimeToggle: () -> Unit,
+    onAbout: () -> Unit,
 ) {
     val locale = appLocale()
     var showPicker by remember { mutableStateOf(false) }
     Column(Modifier.padding(top = 16.dp, bottom = 8.dp)) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.games), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
+            IconButton(onClick = onAbout, modifier = Modifier.size(48.dp)) {
+                Icon(AppIcons.Info, contentDescription = stringResource(R.string.about), tint = TextMuted)
+            }
             LanguagePill(locale.language)
         }
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {

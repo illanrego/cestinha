@@ -54,6 +54,36 @@ object AppIcons {
         }.build()
     }
 
+    /** Circled "i" for the About entry point. */
+    val Info: ImageVector by lazy {
+        ImageVector.Builder("Info", 24.dp, 24.dp, 24f, 24f).apply {
+            path(
+                fill = SolidColor(Color.Transparent),
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(12f, 2.7f)
+                curveTo(17.13f, 2.7f, 21.3f, 6.87f, 21.3f, 12f)
+                curveTo(21.3f, 17.13f, 17.13f, 21.3f, 12f, 21.3f)
+                curveTo(6.87f, 21.3f, 2.7f, 17.13f, 2.7f, 12f)
+                curveTo(2.7f, 6.87f, 6.87f, 2.7f, 12f, 2.7f)
+                close()
+                moveTo(12f, 11f)
+                lineTo(12f, 16.5f)
+            }
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(12f, 8.3f)
+                curveTo(12.6f, 8.3f, 13f, 7.9f, 13f, 7.3f)
+                curveTo(13f, 6.7f, 12.6f, 6.3f, 12f, 6.3f)
+                curveTo(11.4f, 6.3f, 11f, 6.7f, 11f, 7.3f)
+                curveTo(11f, 7.9f, 11.4f, 8.3f, 12f, 8.3f)
+                close()
+            }
+        }.build()
+    }
+
     /** Newspaper mark for the News tab. */
     val News: ImageVector by lazy {
         ImageVector.Builder("News", 24.dp, 24.dp, 24f, 24f).apply {

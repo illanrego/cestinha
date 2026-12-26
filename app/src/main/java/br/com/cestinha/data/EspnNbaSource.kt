@@ -44,7 +44,11 @@ class EspnNbaSource(
 
     override suspend fun primeBrazilGames(): Fetched<List<PrimeBrazilGame>> {
         val body = requestBody(PRIME_BRAZIL_SOURCE_URL.toHttpUrl(), BROWSER_USER_AGENT)
-        return Fetched(PrimeBrazilParser.parse(body), Origin.NETWORK, nowEpochMs(), body)
+        val games = PrimeBrazilParser.parse(body)
+        // A redesigned page or partial response must not wipe the Prime flags: fail and let the
+        // repository fall back to the cached or bundled calendar.
+        if (games.size < MIN_PRIME_BRAZIL_GAMES) error("Unexpected Prime Video Brazil calendar shape")
+        return Fetched(games, Origin.NETWORK, nowEpochMs(), body)
     }
 
     override fun parseScoreboard(raw: String) = parser.scoreboard(raw)

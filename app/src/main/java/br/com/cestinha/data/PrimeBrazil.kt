@@ -1,5 +1,11 @@
 package br.com.cestinha.data
 
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.text.Normalizer
 import java.time.Instant
 import java.time.LocalDate
@@ -47,6 +53,8 @@ fun teamNickname(name: String): String {
     return bare.substringAfterLast(' ').lowercase(Locale.ROOT)
 }
 
+const val MIN_PRIME_BRAZIL_GAMES = 50
+
 object PrimeBrazilParser {
     private val dateLine = Regex("""^(\d{2})/(\d{2})/(\d{2})\b""")
     private val gameLine = Regex("""^(.+?)\s*[xX×]\s+(.+?)\s*[–—\-]\s*(\d{1,2})h(\d{2})?\s*\(Prime Video\)""")
@@ -80,6 +88,29 @@ object PrimeBrazilParser {
             )
         }
         return out.sortedWith(compareBy<PrimeBrazilGame> { it.dayKey }.thenBy { it.startBr })
+    }
+
+    /** The list shipped in res/raw as a last resort when both the site and the cache are unavailable. */
+    fun parseBundled(raw: String): List<PrimeBrazilGame>? {
+        val root = runCatching { Json { ignoreUnknownKeys = true; isLenient = true }.parseToJsonElement(raw).jsonObject }.getOrNull()
+            ?: return null
+        val games = root["games"] as? JsonArray ?: return null
+        val parsed = games.mapNotNull { element ->
+            val item = element as? JsonObject ?: return@mapNotNull null
+            val day = item["dayKey"]?.jsonPrimitive?.contentOrNull?.trim() ?: return@mapNotNull null
+            val start = item["start"]?.jsonPrimitive?.contentOrNull?.let { runCatching { Instant.parse(it) }.getOrNull() }
+                ?: return@mapNotNull null
+            val away = item["away"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+            val home = item["home"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+            val awayNick = item["awayNick"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+            val homeNick = item["homeNick"]?.jsonPrimitive?.contentOrNull?.trim().orEmpty()
+            if (!Regex("\\d{8}").matches(day) || away.isBlank() || home.isBlank() || awayNick.isBlank() || homeNick.isBlank()) {
+                return@mapNotNull null
+            }
+            PrimeBrazilGame(day, start, away, home, awayNick, homeNick)
+        }
+        if (parsed.size < MIN_PRIME_BRAZIL_GAMES) return null
+        return parsed.sortedWith(compareBy<PrimeBrazilGame> { it.dayKey }.thenBy { it.startBr })
     }
 
     private fun parseGame(line: String): ParsedGame? {

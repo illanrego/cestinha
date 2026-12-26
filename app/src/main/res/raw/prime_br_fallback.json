@@ -1,0 +1,1086 @@
+{
+"season": "2026-27",
+"source": "hoopsbrasil.com.br (bundled fallback)",
+"games": [
+{
+"dayKey": "20261020",
+"start": "2026-10-20T19:00:00Z",
+"away": "Boston Celtics",
+"home": "Detroit Pistons",
+"awayNick": "celtics",
+"homeNick": "pistons"
+},
+{
+"dayKey": "20261020",
+"start": "2026-10-21T01:30:00Z",
+"away": "Oklahoma City Thunder",
+"home": "San Antonio Spurs",
+"awayNick": "thunder",
+"homeNick": "spurs"
+},
+{
+"dayKey": "20261023",
+"start": "2026-10-23T23:00:00Z",
+"away": "New York Knicks",
+"home": "Boston Celtics",
+"awayNick": "knicks",
+"homeNick": "celtics"
+},
+{
+"dayKey": "20261023",
+"start": "2026-10-24T01:30:00Z",
+"away": "Houston Rockets",
+"home": "San Antonio Spurs",
+"awayNick": "rockets",
+"homeNick": "spurs"
+},
+{
+"dayKey": "20261025",
+"start": "2026-10-25T21:00:00Z",
+"away": "Los Angeles Lakers",
+"home": "Utah Jazz",
+"awayNick": "lakers",
+"homeNick": "jazz"
+},
+{
+"dayKey": "20261025",
+"start": "2026-10-25T23:30:00Z",
+"away": "Detroit Pistons",
+"home": "Philadelphia 76ers",
+"awayNick": "pistons",
+"homeNick": "76ers"
+},
+{
+"dayKey": "20261027",
+"start": "2026-10-28T00:00:00Z",
+"away": "Detroit Pistons",
+"home": "New York Knicks",
+"awayNick": "pistons",
+"homeNick": "knicks"
+},
+{
+"dayKey": "20261027",
+"start": "2026-10-28T03:00:00Z",
+"away": "Portland Trail Blazers",
+"home": "Los Angeles Lakers",
+"awayNick": "blazers",
+"homeNick": "lakers"
+},
+{
+"dayKey": "20261030",
+"start": "2026-10-30T23:30:00Z",
+"away": "New York Knicks",
+"home": "Philadelphia 76ers",
+"awayNick": "knicks",
+"homeNick": "76ers"
+},
+{
+"dayKey": "20261030",
+"start": "2026-10-31T02:00:00Z",
+"away": "Los Angeles Lakers",
+"home": "Golden State Warriors",
+"awayNick": "lakers",
+"homeNick": "warriors"
+},
+{
+"dayKey": "20261101",
+"start": "2026-11-02T01:30:00Z",
+"away": "Los Angeles Clippers",
+"home": "Golden State Warriors",
+"awayNick": "clippers",
+"homeNick": "warriors"
+},
+{
+"dayKey": "20261106",
+"start": "2026-11-07T00:30:00Z",
+"away": "Philadelphia 76ers",
+"home": "Cleveland Cavaliers",
+"awayNick": "76ers",
+"homeNick": "cavaliers"
+},
+{
+"dayKey": "20261106",
+"start": "2026-11-07T03:00:00Z",
+"away": "Portland Trail Blazers",
+"home": "Los Angeles Lakers",
+"awayNick": "blazers",
+"homeNick": "lakers"
+},
+{
+"dayKey": "20261110",
+"start": "2026-11-11T01:00:00Z",
+"away": "Boston Celtics",
+"home": "Philadelphia 76ers",
+"awayNick": "celtics",
+"homeNick": "76ers"
+},
+{
+"dayKey": "20261110",
+"start": "2026-11-11T04:00:00Z",
+"away": "Oklahoma City Thunder",
+"home": "Portland Trail Blazers",
+"awayNick": "thunder",
+"homeNick": "blazers"
+},
+{
+"dayKey": "20261112",
+"start": "2026-11-13T00:00:00Z",
+"away": "Toronto Raptors",
+"home": "Philadelphia 76ers",
+"awayNick": "raptors",
+"homeNick": "76ers"
+},
+{
+"dayKey": "20261113",
+"start": "2026-11-14T00:00:00Z",
+"away": "New York Knicks",
+"home": "Indiana Pacers",
+"awayNick": "knicks",
+"homeNick": "pacers"
+},
+{
+"dayKey": "20261113",
+"start": "2026-11-14T02:30:00Z",
+"away": "Golden State Warriors",
+"home": "San Antonio Spurs",
+"awayNick": "warriors",
+"homeNick": "spurs"
+},
+{
+"dayKey": "20261115",
+"start": "2026-11-15T23:00:00Z",
+"away": "Dallas Mavericks",
+"home": "Boston Celtics",
+"awayNick": "mavericks",
+"homeNick": "celtics"
+},
+{
+"dayKey": "20261117",
+"start": "2026-11-18T01:00:00Z",
+"away": "Detroit Pistons",
+"home": "San Antonio Spurs",
+"awayNick": "pistons",
+"homeNick": "spurs"
+},
+{
+"dayKey": "20261117",
+"start": "2026-11-18T03:00:00Z",
+"away": "Charlotte Hornets",
+"home": "Los Angeles Lakers",
+"awayNick": "hornets",
+"homeNick": "lakers"
+},
+{
+"dayKey": "20261119",
+"start": "2026-11-20T01:00:00Z",
+"away": "Los Angeles Clippers",
+"home": "San Antonio Spurs",
+"awayNick": "clippers",
+"homeNick": "spurs"
+},
+{
+"dayKey": "20261120",
+"start": "2026-11-21T00:30:00Z",
+"away": "Toronto Raptors",
+"home": "Detroit Pistons",
+"awayNick": "raptors",
+"homeNick": "pistons"
+},
+{
+"dayKey": "20261120",
+"start": "2026-11-21T03:00:00Z",
+"away": "Houston Rockets",
+"home": "Utah Jazz",
+"awayNick": "rockets",
+"homeNick": "jazz"
+},
+{
+"dayKey": "20261122",
+"start": "2026-11-22T23:00:00Z",
+"away": "Oklahoma City Thunder",
+"home": "Miami Heat",
+"awayNick": "thunder",
+"homeNick": "heat"
+},
+{
+"dayKey": "20261122",
+"start": "2026-11-23T01:30:00Z",
+"away": "Boston Celtics",
+"home": "Golden State Warriors",
+"awayNick": "celtics",
+"homeNick": "warriors"
+},
+{
+"dayKey": "20261124",
+"start": "2026-11-25T01:00:00Z",
+"away": "Boston Celtics",
+"home": "Washington Wizards",
+"awayNick": "celtics",
+"homeNick": "wizards"
+},
+{
+"dayKey": "20261124",
+"start": "2026-11-25T03:00:00Z",
+"away": "Dallas Mavericks",
+"home": "Denver Nuggets",
+"awayNick": "mavericks",
+"homeNick": "nuggets"
+},
+{
+"dayKey": "20261127",
+"start": "2026-11-28T00:00:00Z",
+"away": "Miami Heat",
+"home": "New York Knicks",
+"awayNick": "heat",
+"homeNick": "knicks"
+},
+{
+"dayKey": "20261127",
+"start": "2026-11-28T02:30:00Z",
+"away": "Los Angeles Lakers",
+"home": "San Antonio Spurs",
+"awayNick": "lakers",
+"homeNick": "spurs"
+},
+{
+"dayKey": "20261129",
+"start": "2026-11-29T23:00:00Z",
+"away": "Atlanta Hawks",
+"home": "New York Knicks",
+"awayNick": "hawks",
+"homeNick": "knicks"
+},
+{
+"dayKey": "20261129",
+"start": "2026-11-30T01:30:00Z",
+"away": "Los Angeles Clippers",
+"home": "Golden State Warriors",
+"awayNick": "clippers",
+"homeNick": "warriors"
+},
+{
+"dayKey": "20261201",
+"start": "2026-12-02T01:00:00Z",
+"away": "New York Knicks",
+"home": "Chicago Bulls",
+"awayNick": "knicks",
+"homeNick": "bulls"
+},
+{
+"dayKey": "20261201",
+"start": "2026-12-02T04:00:00Z",
+"away": "Utah Jazz",
+"home": "Golden State Warriors",
+"awayNick": "jazz",
+"homeNick": "warriors"
+},
+{
+"dayKey": "20261203",
+"start": "2026-12-04T00:30:00Z",
+"away": "Washington Wizards",
+"home": "Miami Heat",
+"awayNick": "wizards",
+"homeNick": "heat"
+},
+{
+"dayKey": "20261213",
+"start": "2026-12-13T23:00:00Z",
+"away": "Houston Rockets",
+"home": "Chicago Bulls",
+"awayNick": "rockets",
+"homeNick": "bulls"
+},
+{
+"dayKey": "20261215",
+"start": "2026-12-16T01:00:00Z",
+"away": "San Antonio Spurs",
+"home": "Cleveland Cavaliers",
+"awayNick": "spurs",
+"homeNick": "cavaliers"
+},
+{
+"dayKey": "20261215",
+"start": "2026-12-16T04:00:00Z",
+"away": "Denver Nuggets",
+"home": "Portland Trail Blazers",
+"awayNick": "nuggets",
+"homeNick": "blazers"
+},
+{
+"dayKey": "20261217",
+"start": "2026-12-18T02:00:00Z",
+"away": "Atlanta Hawks",
+"home": "Denver Nuggets",
+"awayNick": "hawks",
+"homeNick": "nuggets"
+},
+{
+"dayKey": "20261218",
+"start": "2026-12-19T00:00:00Z",
+"away": "Los Angeles Clippers",
+"home": "Miami Heat",
+"awayNick": "clippers",
+"homeNick": "heat"
+},
+{
+"dayKey": "20261220",
+"start": "2026-12-21T01:00:00Z",
+"away": "Detroit Pistons",
+"home": "Boston Celtics",
+"awayNick": "pistons",
+"homeNick": "celtics"
+},
+{
+"dayKey": "20261222",
+"start": "2026-12-23T01:00:00Z",
+"away": "Detroit Pistons",
+"home": "Oklahoma City Thunder",
+"awayNick": "pistons",
+"homeNick": "thunder"
+},
+{
+"dayKey": "20261222",
+"start": "2026-12-23T03:30:00Z",
+"away": "Dallas Mavericks",
+"home": "Golden State Warriors",
+"awayNick": "mavericks",
+"homeNick": "warriors"
+},
+{
+"dayKey": "20261223",
+"start": "2026-12-24T00:30:00Z",
+"away": "Houston Rockets",
+"home": "Philadelphia 76ers",
+"awayNick": "rockets",
+"homeNick": "76ers"
+},
+{
+"dayKey": "20261223",
+"start": "2026-12-24T03:00:00Z",
+"away": "Denver Nuggets",
+"home": "Los Angeles Lakers",
+"awayNick": "nuggets",
+"homeNick": "lakers"
+},
+{
+"dayKey": "20261227",
+"start": "2026-12-28T01:30:00Z",
+"away": "Minnesota Timberwolves",
+"home": "Golden State Warriors",
+"awayNick": "timberwolves",
+"homeNick": "warriors"
+},
+{
+"dayKey": "20261229",
+"start": "2026-12-30T01:00:00Z",
+"away": "Miami Heat",
+"home": "Dallas Mavericks",
+"awayNick": "heat",
+"homeNick": "mavericks"
+},
+{
+"dayKey": "20261229",
+"start": "2026-12-30T03:30:00Z",
+"away": "Houston Rockets",
+"home": "Los Angeles Lakers",
+"awayNick": "rockets",
+"homeNick": "lakers"
+},
+{
+"dayKey": "20261231",
+"start": "2026-12-31T21:00:00Z",
+"away": "Denver Nuggets",
+"home": "Minnesota Timberwolves",
+"awayNick": "nuggets",
+"homeNick": "timberwolves"
+},
+{
+"dayKey": "20270103",
+"start": "2027-01-04T00:00:00Z",
+"away": "Los Angeles Lakers",
+"home": "Toronto Raptors",
+"awayNick": "lakers",
+"homeNick": "raptors"
+},
+{
+"dayKey": "20270105",
+"start": "2027-01-06T01:00:00Z",
+"away": "Minnesota Timberwolves",
+"home": "Houston Rockets",
+"awayNick": "timberwolves",
+"homeNick": "rockets"
+},
+{
+"dayKey": "20270105",
+"start": "2027-01-06T03:00:00Z",
+"away": "Phoeni",
+"home": "Suns x Denver Nuggets",
+"awayNick": "phoeni",
+"homeNick": "nuggets"
+},
+{
+"dayKey": "20270107",
+"start": "2027-01-08T00:30:00Z",
+"away": "Minnesota Timberwolves",
+"home": "Toronto Raptors",
+"awayNick": "timberwolves",
+"homeNick": "raptors"
+},
+{
+"dayKey": "20270107",
+"start": "2027-01-08T03:00:00Z",
+"away": "Boston Celtics",
+"home": "Los Angeles Lakers",
+"awayNick": "celtics",
+"homeNick": "lakers"
+},
+{
+"dayKey": "20270110",
+"start": "2027-01-10T23:00:00Z",
+"away": "Philadelphia 76ers",
+"home": "Toronto Raptors",
+"awayNick": "76ers",
+"homeNick": "raptors"
+},
+{
+"dayKey": "20270112",
+"start": "2027-01-13T01:00:00Z",
+"away": "Washington Wizards",
+"home": "Philadelphia 76ers",
+"awayNick": "wizards",
+"homeNick": "76ers"
+},
+{
+"dayKey": "20270114",
+"start": "2027-01-14T19:00:00Z",
+"away": "New Orleans Pelicans",
+"home": "San Antonio Spurs",
+"awayNick": "pelicans",
+"homeNick": "spurs"
+},
+{
+"dayKey": "20270115",
+"start": "2027-01-16T00:00:00Z",
+"away": "Golden State Warriors",
+"home": "Atlanta Hawks",
+"awayNick": "warriors",
+"homeNick": "hawks"
+},
+{
+"dayKey": "20270117",
+"start": "2027-01-17T15:30:00Z",
+"away": "San Antonio Spurs",
+"home": "New Orleans Pelicans",
+"awayNick": "spurs",
+"homeNick": "pelicans"
+},
+{
+"dayKey": "20270117",
+"start": "2027-01-17T23:00:00Z",
+"away": "Golden State Warriors",
+"home": "Miami Heat",
+"awayNick": "warriors",
+"homeNick": "heat"
+},
+{
+"dayKey": "20270119",
+"start": "2027-01-20T00:00:00Z",
+"away": "Indiana Pacers",
+"home": "Philadelphia 76ers",
+"awayNick": "pacers",
+"homeNick": "76ers"
+},
+{
+"dayKey": "20270119",
+"start": "2027-01-20T03:00:00Z",
+"away": "Los Angeles Lakers",
+"home": "Sacramento Kings",
+"awayNick": "lakers",
+"homeNick": "kings"
+},
+{
+"dayKey": "20270121",
+"start": "2027-01-22T00:30:00Z",
+"away": "Philadelphia 76ers",
+"home": "Boston Celtics",
+"awayNick": "76ers",
+"homeNick": "celtics"
+},
+{
+"dayKey": "20270121",
+"start": "2027-01-22T03:00:00Z",
+"away": "Los Angeles Lakers",
+"home": "Golden State Warriors",
+"awayNick": "lakers",
+"homeNick": "warriors"
+},
+{
+"dayKey": "20270124",
+"start": "2027-01-25T01:30:00Z",
+"away": "Oklahoma City Thunder",
+"home": "Golden State Warriors",
+"awayNick": "thunder",
+"homeNick": "warriors"
+},
+{
+"dayKey": "20270126",
+"start": "2027-01-27T01:00:00Z",
+"away": "Houston Rockets",
+"home": "San Antonio Spurs",
+"awayNick": "rockets",
+"homeNick": "spurs"
+},
+{
+"dayKey": "20270126",
+"start": "2027-01-27T04:00:00Z",
+"away": "Oklahoma City Thunder",
+"home": "Los Angeles Lakers",
+"awayNick": "thunder",
+"homeNick": "lakers"
+},
+{
+"dayKey": "20270128",
+"start": "2027-01-29T00:00:00Z",
+"away": "Atlanta Hawks",
+"home": "New York Knicks",
+"awayNick": "hawks",
+"homeNick": "knicks"
+},
+{
+"dayKey": "20270128",
+"start": "2027-01-29T02:30:00Z",
+"away": "Miami Heat",
+"home": "Milwaukee Bucks",
+"awayNick": "heat",
+"homeNick": "bucks"
+},
+{
+"dayKey": "20270131",
+"start": "2027-02-01T01:30:00Z",
+"away": "Houston Rockets",
+"home": "Dallas Mavericks",
+"awayNick": "rockets",
+"homeNick": "mavericks"
+},
+{
+"dayKey": "20270202",
+"start": "2027-02-03T01:00:00Z",
+"away": "Los Angeles Lakers",
+"home": "Boston Celtics",
+"awayNick": "lakers",
+"homeNick": "celtics"
+},
+{
+"dayKey": "20270202",
+"start": "2027-02-03T03:30:00Z",
+"away": "San Antonio Spurs",
+"home": "Los Angeles Clippers",
+"awayNick": "spurs",
+"homeNick": "clippers"
+},
+{
+"dayKey": "20270204",
+"start": "2027-02-05T00:30:00Z",
+"away": "Boston Celtics",
+"home": "Charlotte Hornets",
+"awayNick": "celtics",
+"homeNick": "hornets"
+},
+{
+"dayKey": "20270204",
+"start": "2027-02-05T03:00:00Z",
+"away": "Dallas Mavericks",
+"home": "Denver Nuggets",
+"awayNick": "mavericks",
+"homeNick": "nuggets"
+},
+{
+"dayKey": "20270205",
+"start": "2027-02-06T00:00:00Z",
+"away": "Detroit Pistons",
+"home": "Philadelphia 76ers",
+"awayNick": "pistons",
+"homeNick": "76ers"
+},
+{
+"dayKey": "20270205",
+"start": "2027-02-06T02:30:00Z",
+"away": "Indiana Pacers",
+"home": "Oklahoma City Thunder",
+"awayNick": "pacers",
+"homeNick": "thunder"
+},
+{
+"dayKey": "20270206",
+"start": "2027-02-06T20:00:00Z",
+"away": "Miami Heat",
+"home": "Minnesota Timberwolves",
+"awayNick": "heat",
+"homeNick": "timberwolves"
+},
+{
+"dayKey": "20270206",
+"start": "2027-02-06T22:30:00Z",
+"away": "Portland Trail Blazers",
+"home": "Memphis Grizzlies",
+"awayNick": "blazers",
+"homeNick": "grizzlies"
+},
+{
+"dayKey": "20270207",
+"start": "2027-02-08T00:00:00Z",
+"away": "Boston Celtics",
+"home": "Philadelphia 76ers",
+"awayNick": "celtics",
+"homeNick": "76ers"
+},
+{
+"dayKey": "20270207",
+"start": "2027-02-08T02:30:00Z",
+"away": "New York Knicks",
+"home": "Oklahoma City Thunder",
+"awayNick": "knicks",
+"homeNick": "thunder"
+},
+{
+"dayKey": "20270209",
+"start": "2027-02-10T01:00:00Z",
+"away": "San Antonio Spurs",
+"home": "Dallas Mavericks",
+"awayNick": "spurs",
+"homeNick": "mavericks"
+},
+{
+"dayKey": "20270211",
+"start": "2027-02-12T00:00:00Z",
+"away": "New York Knicks",
+"home": "Philadelphia 76ers",
+"awayNick": "knicks",
+"homeNick": "76ers"
+},
+{
+"dayKey": "20270211",
+"start": "2027-02-12T02:30:00Z",
+"away": "San Antonio Spurs",
+"home": "Oklahoma City Thunder",
+"awayNick": "spurs",
+"homeNick": "thunder"
+},
+{
+"dayKey": "20270212",
+"start": "2027-02-13T01:00:00Z",
+"away": "Minnesota Timberwolves",
+"home": "Boston Celtics",
+"awayNick": "timberwolves",
+"homeNick": "celtics"
+},
+{
+"dayKey": "20270213",
+"start": "2027-02-13T20:00:00Z",
+"away": "Dallas Mavericks",
+"home": "Charlotte Hornets",
+"awayNick": "mavericks",
+"homeNick": "hornets"
+},
+{
+"dayKey": "20270213",
+"start": "2027-02-13T22:30:00Z",
+"away": "Philadelphia 76ers",
+"home": "Oklahoma City Thunder",
+"awayNick": "76ers",
+"homeNick": "thunder"
+},
+{
+"dayKey": "20270216",
+"start": "2027-02-17T03:00:00Z",
+"away": "Chicago Bulls",
+"home": "Los Angeles Lakers",
+"awayNick": "bulls",
+"homeNick": "lakers"
+},
+{
+"dayKey": "20270218",
+"start": "2027-02-19T00:30:00Z",
+"away": "San Antonio Spurs",
+"home": "Minnesota Timberwolves",
+"awayNick": "spurs",
+"homeNick": "timberwolves"
+},
+{
+"dayKey": "20270218",
+"start": "2027-02-19T03:00:00Z",
+"away": "Houston Rockets",
+"home": "Los Angeles Lakers",
+"awayNick": "rockets",
+"homeNick": "lakers"
+},
+{
+"dayKey": "20270225",
+"start": "2027-02-26T00:30:00Z",
+"away": "Oklahoma City Thunder",
+"home": "New York Knicks",
+"awayNick": "thunder",
+"homeNick": "knicks"
+},
+{
+"dayKey": "20270225",
+"start": "2027-02-26T03:00:00Z",
+"away": "Dallas Mavericks",
+"home": "Golden State Warriors",
+"awayNick": "mavericks",
+"homeNick": "warriors"
+},
+{
+"dayKey": "20270227",
+"start": "2027-02-27T20:00:00Z",
+"away": "Washington Wizards",
+"home": "Utah Jazz",
+"awayNick": "wizards",
+"homeNick": "jazz"
+},
+{
+"dayKey": "20270227",
+"start": "2027-02-27T22:30:00Z",
+"away": "Oklahoma City Thunder",
+"home": "Detroit Pistons",
+"awayNick": "thunder",
+"homeNick": "pistons"
+},
+{
+"dayKey": "20270228",
+"start": "2027-03-01T00:00:00Z",
+"away": "Boston Celtics",
+"home": "Minnesota Timberwolves",
+"awayNick": "celtics",
+"homeNick": "timberwolves"
+},
+{
+"dayKey": "20270228",
+"start": "2027-03-01T02:30:00Z",
+"away": "Miami Heat",
+"home": "Houston Rockets",
+"awayNick": "heat",
+"homeNick": "rockets"
+},
+{
+"dayKey": "20270302",
+"start": "2027-03-03T01:00:00Z",
+"away": "Minnesota Timberwolves",
+"home": "Oklahoma City Thunder",
+"awayNick": "timberwolves",
+"homeNick": "thunder"
+},
+{
+"dayKey": "20270304",
+"start": "2027-03-05T00:00:00Z",
+"away": "Los Angeles Lakers",
+"home": "Philadelphia 76ers",
+"awayNick": "lakers",
+"homeNick": "76ers"
+},
+{
+"dayKey": "20270304",
+"start": "2027-03-05T02:30:00Z",
+"away": "New York Knicks",
+"home": "Dallas Mavericks",
+"awayNick": "knicks",
+"homeNick": "mavericks"
+},
+{
+"dayKey": "20270306",
+"start": "2027-03-06T20:00:00Z",
+"away": "Indiana Pacers",
+"home": "Miami Heat",
+"awayNick": "pacers",
+"homeNick": "heat"
+},
+{
+"dayKey": "20270306",
+"start": "2027-03-06T22:30:00Z",
+"away": "Atlanta Hawks",
+"home": "Cleveland Cavaliers",
+"awayNick": "hawks",
+"homeNick": "cavaliers"
+},
+{
+"dayKey": "20270307",
+"start": "2027-03-08T00:30:00Z",
+"away": "New York Knicks",
+"home": "San Antonio Spurs",
+"awayNick": "knicks",
+"homeNick": "spurs"
+},
+{
+"dayKey": "20270307",
+"start": "2027-03-08T03:00:00Z",
+"away": "Houston Rockets",
+"home": "Golden State Warriors",
+"awayNick": "rockets",
+"homeNick": "warriors"
+},
+{
+"dayKey": "20270309",
+"start": "2027-03-10T01:00:00Z",
+"away": "Boston Celtics",
+"home": "Chicago Bulls",
+"awayNick": "celtics",
+"homeNick": "bulls"
+},
+{
+"dayKey": "20270311",
+"start": "2027-03-12T00:30:00Z",
+"away": "Philadelphia 76ers",
+"home": "San Antonio Spurs",
+"awayNick": "76ers",
+"homeNick": "spurs"
+},
+{
+"dayKey": "20270311",
+"start": "2027-03-12T03:00:00Z",
+"away": "New York Knicks",
+"home": "Los Angeles Lakers",
+"awayNick": "knicks",
+"homeNick": "lakers"
+},
+{
+"dayKey": "20270312",
+"start": "2027-03-13T00:30:00Z",
+"away": "Oklahoma City Thunder",
+"home": "Boston Celtics",
+"awayNick": "thunder",
+"homeNick": "celtics"
+},
+{
+"dayKey": "20270312",
+"start": "2027-03-13T03:00:00Z",
+"away": "Golden State Warriors",
+"home": "Denver Nuggets",
+"awayNick": "warriors",
+"homeNick": "nuggets"
+},
+{
+"dayKey": "20270313",
+"start": "2027-03-13T20:00:00Z",
+"away": "Orlando Magic",
+"home": "Atlanta Hawks",
+"awayNick": "magic",
+"homeNick": "hawks"
+},
+{
+"dayKey": "20270313",
+"start": "2027-03-13T22:30:00Z",
+"away": "Indiana Pacers",
+"home": "Houston Rockets",
+"awayNick": "pacers",
+"homeNick": "rockets"
+},
+{
+"dayKey": "20270314",
+"start": "2027-03-14T23:30:00Z",
+"away": "Miami Heat",
+"home": "Denver Nuggets",
+"awayNick": "heat",
+"homeNick": "nuggets"
+},
+{
+"dayKey": "20270314",
+"start": "2027-03-15T02:00:00Z",
+"away": "Golden State Warriors",
+"home": "Los Angeles Lakers",
+"awayNick": "warriors",
+"homeNick": "lakers"
+},
+{
+"dayKey": "20270316",
+"start": "2027-03-16T23:00:00Z",
+"away": "New York Knicks",
+"home": "Washington Wizards",
+"awayNick": "knicks",
+"homeNick": "wizards"
+},
+{
+"dayKey": "20270316",
+"start": "2027-03-17T02:00:00Z",
+"away": "Los Angeles Lakers",
+"home": "Portland Trail Blazers",
+"awayNick": "lakers",
+"homeNick": "blazers"
+},
+{
+"dayKey": "20270318",
+"start": "2027-03-18T23:30:00Z",
+"away": "Orlando Magic",
+"home": "Boston Celtics",
+"awayNick": "magic",
+"homeNick": "celtics"
+},
+{
+"dayKey": "20270319",
+"start": "2027-03-20T02:00:00Z",
+"away": "Atlanta Hawks",
+"home": "Los Angeles Lakers",
+"awayNick": "hawks",
+"homeNick": "lakers"
+},
+{
+"dayKey": "20270321",
+"start": "2027-03-21T23:30:00Z",
+"away": "San Antonio Spurs",
+"home": "Philadelphia 76ers",
+"awayNick": "spurs",
+"homeNick": "76ers"
+},
+{
+"dayKey": "20270321",
+"start": "2027-03-22T02:00:00Z",
+"away": "Dallas Mavericks",
+"home": "Los Angeles Lakers",
+"awayNick": "mavericks",
+"homeNick": "lakers"
+},
+{
+"dayKey": "20270323",
+"start": "2027-03-24T00:00:00Z",
+"away": "Los Angeles Lakers",
+"home": "Miami Heat",
+"awayNick": "lakers",
+"homeNick": "heat"
+},
+{
+"dayKey": "20270325",
+"start": "2027-03-25T23:00:00Z",
+"away": "San Antonio Spurs",
+"home": "Indiana Pacers",
+"awayNick": "spurs",
+"homeNick": "pacers"
+},
+{
+"dayKey": "20270327",
+"start": "2027-03-27T19:00:00Z",
+"away": "San Antonio Spurs",
+"home": "Detroit Pistons",
+"awayNick": "spurs",
+"homeNick": "pistons"
+},
+{
+"dayKey": "20270328",
+"start": "2027-03-28T23:30:00Z",
+"away": "Oklahoma City Thunder",
+"home": "Minnesota Timberwolves",
+"awayNick": "thunder",
+"homeNick": "timberwolves"
+},
+{
+"dayKey": "20270328",
+"start": "2027-03-29T02:00:00Z",
+"away": "Philadelphia 76ers",
+"home": "Denver Nuggets",
+"awayNick": "76ers",
+"homeNick": "nuggets"
+},
+{
+"dayKey": "20270330",
+"start": "2027-03-31T00:00:00Z",
+"away": "New York Knicks",
+"home": "Orlando Magic",
+"awayNick": "knicks",
+"homeNick": "magic"
+},
+{
+"dayKey": "20270401",
+"start": "2027-04-01T23:00:00Z",
+"away": "Boston Celtics",
+"home": "Cleveland Cavaliers",
+"awayNick": "celtics",
+"homeNick": "cavaliers"
+},
+{
+"dayKey": "20270401",
+"start": "2027-04-02T01:30:00Z",
+"away": "Los Angeles Lakers",
+"home": "Oklahoma City Thunder",
+"awayNick": "lakers",
+"homeNick": "thunder"
+},
+{
+"dayKey": "20270402",
+"start": "2027-04-02T23:30:00Z",
+"away": "Golden State Warriors",
+"home": "Minnesota Timberwolves",
+"awayNick": "warriors",
+"homeNick": "timberwolves"
+},
+{
+"dayKey": "20270402",
+"start": "2027-04-03T02:00:00Z",
+"away": "Denver Nuggets",
+"home": "Phoenix Suns",
+"awayNick": "nuggets",
+"homeNick": "suns"
+},
+{
+"dayKey": "20270404",
+"start": "2027-04-04T23:30:00Z",
+"away": "Boston Celtics",
+"home": "New York Knicks",
+"awayNick": "celtics",
+"homeNick": "knicks"
+},
+{
+"dayKey": "20270404",
+"start": "2027-04-05T02:00:00Z",
+"away": "San Antonio Spurs",
+"home": "Los Angeles Lakers",
+"awayNick": "spurs",
+"homeNick": "lakers"
+},
+{
+"dayKey": "20270406",
+"start": "2027-04-07T00:00:00Z",
+"away": "New York Knicks",
+"home": "Atlanta Hawks",
+"awayNick": "knicks",
+"homeNick": "hawks"
+},
+{
+"dayKey": "20270406",
+"start": "2027-04-07T03:00:00Z",
+"away": "Phoeni",
+"home": "Suns x Golden State Warriors",
+"awayNick": "phoeni",
+"homeNick": "warriors"
+},
+{
+"dayKey": "20270408",
+"start": "2027-04-08T23:00:00Z",
+"away": "Philadelphia 76ers",
+"home": "Miami Heat",
+"awayNick": "76ers",
+"homeNick": "heat"
+},
+{
+"dayKey": "20270408",
+"start": "2027-04-09T01:30:00Z",
+"away": "Golden State Warriors",
+"home": "Oklahoma City Thunder",
+"awayNick": "warriors",
+"homeNick": "thunder"
+},
+{
+"dayKey": "20270409",
+"start": "2027-04-09T23:00:00Z",
+"away": "Detroit Pistons",
+"home": "New York Knicks",
+"awayNick": "pistons",
+"homeNick": "knicks"
+},
+{
+"dayKey": "20270409",
+"start": "2027-04-10T01:30:00Z",
+"away": "Denver Nuggets",
+"home": "San Antonio Spurs",
+"awayNick": "nuggets",
+"homeNick": "spurs"
+}
+]
+}

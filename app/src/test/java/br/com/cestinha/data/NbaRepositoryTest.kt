@@ -126,6 +126,20 @@ class NbaRepositoryTest {
         assertEquals(fresh.data.size, cached.data.size)
     }
 
+    @Test fun `prime brazil uses the bundled calendar when network and cache both fail`() = runBlocking {
+        val direct = java.io.File("src/main/res/raw/prime_br_fallback.json")
+        val file = if (direct.isFile) direct else java.io.File("app/src/main/res/raw/prime_br_fallback.json")
+        val bundledRaw = file.readText()
+        val source = FakeSource(parser).also { it.failure = IOException("offline") }
+        val repository = NbaRepository(source, temporaryFolder.newFolder("prime-bundled"), bundledRaw)
+        val result = repository.primeBrazilGames()
+        assertEquals(Origin.CACHE, result.origin)
+        assertEquals(135, result.data.size)
+        // Without the bundled copy the same failure surfaces as an error.
+        val bare = NbaRepository(source, temporaryFolder.newFolder("prime-bare"))
+        assertTrue(runCatching { bare.primeBrazilGames() }.isFailure)
+    }
+
     private fun fixture(name: String): String = checkNotNull(javaClass.classLoader?.getResource("fixtures/$name")).readText()
 }
 

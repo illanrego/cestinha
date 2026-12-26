@@ -25,6 +25,7 @@ interface NbaRepositoryContract {
 class NbaRepository(
     private val source: NbaSource,
     private val cacheDir: File,
+    private val bundledPrimeBrazil: String? = null,
 ) : NbaRepositoryContract {
     override suspend fun scoreboard(dayKey: String): Fetched<Scoreboard> = cached(
         key = "/scoreboard?dates=$dayKey",
@@ -80,11 +81,19 @@ class NbaRepository(
         parse = source::parseNews,
     )
 
-    override suspend fun primeBrazilGames(): Fetched<List<PrimeBrazilGame>> = cached(
-        key = "/prime-br",
-        network = source::primeBrazilGames,
-        parse = source::parsePrimeBrazil,
-    )
+    override suspend fun primeBrazilGames(): Fetched<List<PrimeBrazilGame>> = try {
+        cached(
+            key = "/prime-br",
+            network = source::primeBrazilGames,
+            parse = source::parsePrimeBrazil,
+        )
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Throwable) {
+        // Network failed and there is no cached response: use the calendar shipped in res/raw.
+        val bundled = bundledPrimeBrazil?.let { PrimeBrazilParser.parseBundled(it) } ?: throw error
+        Fetched(bundled, Origin.CACHE, 0L, fallbackReason = FallbackReason.CONNECTION)
+    }
 
     private suspend fun <T> cached(
         key: String,

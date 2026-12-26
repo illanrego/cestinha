@@ -36,5 +36,8 @@ class AppContainer(app: Application) {
         .build()
     val favorites = br.com.cestinha.data.FavoritesStore(app)
     val updateChecker = br.com.cestinha.data.UpdateChecker(client)
-    val repository = NbaRepository(EspnNbaSource(client), app.filesDir.resolve("cache"))
+    private val bundledPrimeBrazil: String? = runCatching {
+        app.resources.openRawResource(R.raw.prime_br_fallback).bufferedReader().use { it.readText() }
+    }.getOrNull()
+    val repository = NbaRepository(EspnNbaSource(client), app.filesDir.resolve("cache"), bundledPrimeBrazil)
 }

@@ -116,6 +116,17 @@ class C5Test {
         assertNull(nextPrimeBrazilGame(prime, "20270430"))
     }
 
+    @Test fun `bundled fallback matches the parsed calendar and rejects unusable payloads`() {
+        val direct = java.io.File("src/main/res/raw/prime_br_fallback.json")
+        val file = if (direct.isFile) direct else java.io.File("app/src/main/res/raw/prime_br_fallback.json")
+        val bundled = PrimeBrazilParser.parseBundled(file.readText())
+        val live = PrimeBrazilParser.parse(fixture("prime_br_hoops.html"))
+        assertEquals(135, live.size)
+        assertEquals(live, bundled)
+        assertNull(PrimeBrazilParser.parseBundled("""{"games":[]}"""))
+        assertNull(PrimeBrazilParser.parseBundled("not json"))
+    }
+
     @Test fun `week view is monday to sunday and survives the year boundary`() {
         // Sunday 27 Dec 2026 belongs to the week that starts Monday 21 Dec.
         val sundayWeek = weekDates(LocalDate.of(2026, 12, 27))

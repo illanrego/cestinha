@@ -114,6 +114,12 @@ app/src/test/java/      JVM tests, fixtures in app/src/test/resources/fixtures
 docs/                   phase briefs, review notes, reports (how it was built)
 ```
 
+### License
+
+Code is [MIT](LICENSE). Cestinha is an unofficial fan project: the license covers the source only,
+not NBA team names and logos, ESPN or Amazon Prime Video brands, or league data. See the note at
+the bottom of the LICENSE file.
+
 ### Known limits
 
 - Notifications are periodic background checks, not push. Android may delay or batch them,
@@ -220,6 +226,12 @@ SDK com `ANDROID_HOME` ou um arquivo `local.properties` (`sdk.dir=/caminho/para/
 Instale o APK no celular (sideload ou `adb install -r app/build/outputs/apk/debug/app-debug.apk`).
 No Android 13 ou mais novo, o sistema pede permissão de notificação na primeira vez que você
 marca um time como favorito.
+
+### Licença
+
+O código é [MIT](LICENSE). O Cestinha é um projeto de torcedor, não oficial: a licença cobre só o
+código, não os nomes e escudos dos times da NBA, nem as marcas da ESPN ou do Amazon Prime Video,
+nem os dados da liga. Veja a observação no fim do arquivo LICENSE.
 
 ### Limitações conhecidas
 

@@ -64,8 +64,3 @@ fun prioritizeFavoriteGames(games: List<Game>, favoriteIds: Set<String>, enabled
     if (!enabled || favoriteIds.isEmpty()) return games
     return games.sortedBy { if (it.hasFavorite(favoriteIds)) 0 else 1 }
 }
-
-fun sortTeamsFavoritesFirst(teams: List<Team>, favoriteIds: Set<String>, enabled: Boolean): List<Team> {
-    if (!enabled || favoriteIds.isEmpty()) return teams
-    return teams.sortedBy { if (it.id in favoriteIds) 0 else 1 }
-}

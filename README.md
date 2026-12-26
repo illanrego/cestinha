@@ -35,9 +35,11 @@ without a League Pass.
   percentage and games behind. A season-phase card shows where the league is (regular season,
   play-in, playoffs) and how many days are left. **Chave** opens a playoff picture projected from
   today's seeds, including the three-game play-in format.
-- **Times:** all 30 teams, then a team page with its classification (seed, division rank, home
-  and road splits, last 10, streak, scoring), next games, recent results, and the roster grouped
-  by position with heights in metres and the head coach.
+- **Times:** all 30 teams grouped by conference (East, then West) with favorites pinned in a
+  Favorites group on top, tagged with their conference. Each team opens a page with its
+  classification (seed, division rank, home and road splits, last 10, streak, scoring), next
+  games, recent results, and the roster grouped by position with heights in metres and the head
+  coach.
 - **Notícias:** ESPN headlines in their own tab, with images and relative time, opening in the
   browser. News never leaks into the other screens.
 - **Favorites:** star a team to mark it across the app. A **Favoritos primeiro** switch pins its
@@ -164,9 +166,11 @@ sem precisar de League Pass.
   campanha, aproveitamento e jogos atrás. Um cartão de fase mostra onde a temporada está
   (temporada regular, play-in, playoffs) e quantos dias faltam. **Chave** abre uma projeção dos
   playoffs a partir das seeds atuais, incluindo o play-in de três jogos.
-- **Times:** os 30 times e, em cada um, classificação (seed, posição na divisão, campanha em
-  casa e fora, últimos 10, sequência, pontuação), próximos jogos, resultados recentes e o elenco
-  agrupado por posição com altura em metros e o técnico.
+- **Times:** os 30 times agrupados por conferência (Leste, depois Oeste), com os favoritos
+  fixados no topo num grupo Favoritos e marcados com a conferência. Cada time abre uma página
+  com classificação (seed, posição na divisão, campanha em casa e fora, últimos 10, sequência,
+  pontuação), próximos jogos, resultados recentes e o elenco agrupado por posição com altura em
+  metros e o técnico.
 - **Notícias:** manchetes da ESPN em uma aba própria, com imagem e tempo de publicação, abrindo
   no navegador. Notícia nunca aparece no meio das outras telas.
 - **Favoritos:** marque um time com a estrela para destacá-lo no app inteiro. O botão

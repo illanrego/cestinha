@@ -38,13 +38,42 @@ class C4Test {
         assertEquals(original.size, prioritised.size)
     }
 
-    @Test fun `favorite teams sort first preserving their previous order`() {
+    @Test fun `teams page pins favorites first and splits the rest into east and west`() {
         val teams = parser.teams(fixture("teams.json"))
         val bos = teams.first { it.abbreviation == "BOS" }
-        val ordered = sortTeamsFavoritesFirst(teams, setOf(bos.id), enabled = true)
-        assertEquals(bos.id, ordered.first().id)
-        assertEquals(teams.filter { it.id != bos.id }.map { it.id }, ordered.drop(1).map { it.id })
-        assertEquals(teams.map { it.id }, sortTeamsFavoritesFirst(teams, setOf(bos.id), enabled = false).map { it.id })
+        val lal = teams.first { it.abbreviation == "LAL" }
+
+        val none = buildTeamSections(teams, emptySet())
+        assertTrue(none.favorites.isEmpty())
+        assertEquals(listOf(Conference.EAST, Conference.WEST), none.groups.map { it.conference })
+        assertEquals(15, none.groups[0].teams.size)
+        assertEquals(15, none.groups[1].teams.size)
+        assertEquals(30, none.groups.sumOf { it.teams.size })
+        assertEquals("Atlanta", none.groups[0].teams.first().location)
+        assertEquals("Dallas", none.groups[1].teams.first().location)
+
+        val withFavorites = buildTeamSections(teams, setOf(bos.id, lal.id))
+        assertEquals(listOf("BOS", "LAL"), withFavorites.favorites.map { it.abbreviation })
+        assertEquals(listOf(14, 14), withFavorites.groups.map { it.teams.size })
+        val listed = withFavorites.favorites + withFavorites.groups.flatMap { it.teams }
+        assertEquals(30, listed.map { it.id }.toSet().size)
+        assertTrue(withFavorites.groups.none { group -> group.teams.any { it.id == bos.id || it.id == lal.id } })
+        assertEquals(Conference.EAST, conferenceOf(bos))
+        assertEquals(Conference.WEST, conferenceOf(lal))
+    }
+
+    @Test fun `conference map matches the standings payload for all 30 teams`() {
+        val teams = parser.teams(fixture("teams.json"))
+        val standings = parser.standings(fixture("standings.json"))
+        for (conference in standings.conferences) {
+            val expected = if (conference.name.startsWith("Eastern")) Conference.EAST else Conference.WEST
+            for (entry in conference.entries) assertEquals(expected, conferenceOf(entry.team))
+        }
+        for (team in teams) assertTrue("unmapped ${team.abbreviation}", conferenceOf(team) != Conference.OTHER)
+        // Restored team routes rebuild a placeholder with an empty id: abbreviation fallback works.
+        assertEquals(Conference.EAST, conferenceOf(teams.first { it.abbreviation == "BOS" }.copy(id = "")))
+        assertEquals(Conference.WEST, conferenceOf(teams.first { it.abbreviation == "LAL" }.copy(id = "")))
+        assertEquals(Conference.OTHER, conferenceOf(teams.first().copy(id = "x", abbreviation = "XYZ")))
     }
 
     // --- alerts ---

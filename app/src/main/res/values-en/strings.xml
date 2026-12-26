@@ -217,4 +217,7 @@
     <string name="code_license">Code under the MIT License · © 2026 Illan Rego</string>
     <string name="prev_week">Previous week</string>
     <string name="next_week">Next week</string>
+    <string name="favorites_title">Favorites</string>
+    <string name="conference_other">Other</string>
+    <string name="team_conference_location">%1$s · %2$s</string>
 </resources>

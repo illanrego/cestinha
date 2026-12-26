@@ -3,11 +3,24 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Cestinha mark: a ball dropping through the rim into the net (art inside the 66 dp safe zone). -->
     <path
-        android:fillType="evenOdd"
+        android:pathData="M38,59 L70,59"
+        android:strokeColor="#F4F7FA"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M43,61.6 L49,78 M65,61.6 L59,78 M50.5,61.6 L52.5,78 M57.5,61.6 L55.5,78 M44.5,66.5 L63.5,71 M63.5,66.5 L44.5,71"
+        android:strokeColor="#F4F7FA"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
         android:fillColor="#FF5C35"
-        android:pathData="M54,27a27,27 0,1 0,0.01 0z M52.5,27h3v54h-3z M27,52.5h54v3h-54z" />
+        android:pathData="M54,25 a15,15 0 1,1 0,30 a15,15 0 1,1 0,-30 z" />
     <path
-        android:fillColor="#F4F7FA"
-        android:pathData="M34,38a2.5,2.5 0,1 0,0.01 0z M74,70a2.5,2.5 0,1 0,0.01 0z" />
+        android:pathData="M40.6,40 H67.4 M54,26.8 C49.3,32.5 49.3,47.5 54,53.2 M41.1,31.2 C46.3,36.2 46.3,43.8 41.1,48.8 M66.9,31.2 C61.7,36.2 61.7,43.8 66.9,48.8"
+        android:strokeColor="#0A0D12"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round" />
 </vector>

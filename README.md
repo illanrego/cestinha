@@ -92,9 +92,15 @@ You need JDK 17 and the Android SDK (platform 35, build-tools 35). Point Gradle 
 `ANDROID_HOME` or a `local.properties` file (`sdk.dir=/path/to/Android/Sdk`).
 
 ```bash
-./gradlew :app:testDebugUnitTest      # 92 JVM tests
+./gradlew :app:testDebugUnitTest      # JVM tests
 ./gradlew :app:assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:assembleRelease        # app/build/outputs/apk/release/app-release.apk
 ```
+
+Public builds are release-signed with a key kept outside the repo, configured in
+`~/.android/cestinha-release.properties` (`storeFile`, `storePassword`, `keyAlias`,
+`keyPassword`). Without that file a release build falls back to the debug key so anyone can still
+compile; the APKs on Releases are signed with the release key (certificate CN=Illan Rego).
 
 Install the APK on a phone (sideload or `adb install -r app/build/outputs/apk/debug/app-debug.apk`).
 Android 13 and newer will ask for notification permission the first time you star a team.
@@ -126,7 +132,6 @@ the bottom of the LICENSE file.
   especially with battery optimization on.
 - The bracket only exists as a projection until a real playoff-series feed is available.
 - Team names and headlines stay in English inside the Portuguese UI, because they come from ESPN.
-- The launcher icon is a constructed placeholder mark, not final branding.
 
 ---
 
@@ -219,9 +224,15 @@ Você precisa de JDK 17 e do SDK Android (plataforma 35, build-tools 35). Aponte
 SDK com `ANDROID_HOME` ou um arquivo `local.properties` (`sdk.dir=/caminho/para/Android/Sdk`).
 
 ```bash
-./gradlew :app:testDebugUnitTest      # 92 testes JVM
+./gradlew :app:testDebugUnitTest      # testes JVM
 ./gradlew :app:assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:assembleRelease        # app/build/outputs/apk/release/app-release.apk
 ```
+
+As builds públicas são assinadas com uma chave guardada fora do repositório, configurada em
+`~/.android/cestinha-release.properties` (`storeFile`, `storePassword`, `keyAlias`,
+`keyPassword`). Sem esse arquivo o build de release cai na chave de debug para qualquer um
+conseguir compilar; os APKs em Releases usam a chave de release (certificado CN=Illan Rego).
 
 Instale o APK no celular (sideload ou `adb install -r app/build/outputs/apk/debug/app-debug.apk`).
 No Android 13 ou mais novo, o sistema pede permissão de notificação na primeira vez que você
@@ -239,4 +250,3 @@ nem os dados da liga. Veja a observação no fim do arquivo LICENSE.
   atrasá-las ou agrupá-las, principalmente com otimização de bateria ligada.
 - A chave só existe como projeção enquanto não houver um feed real de séries de playoffs.
 - Nomes de times e manchetes ficam em inglês dentro da interface em português, porque vêm da ESPN.
-- O ícone do app é uma marca provisória construída em vetor, não é identidade final.

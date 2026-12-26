@@ -3,8 +3,19 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- Themed-icon silhouette: ball, rim and net as one mask (no seam lines). -->
     <path
-        android:fillType="evenOdd"
+        android:pathData="M38,59 L70,59"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M43,61.6 L49,78 M65,61.6 L59,78 M50.5,61.6 L52.5,78 M57.5,61.6 L55.5,78 M44.5,66.5 L63.5,71 M63.5,66.5 L44.5,71"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
         android:fillColor="#FFFFFF"
-        android:pathData="M54,27a27,27 0,1 0,0.01 0z M52,27h4v54h-4z M27,52h54v4h-54z" />
+        android:pathData="M54,25 a15,15 0 1,1 0,30 a15,15 0 1,1 0,-30 z" />
 </vector>

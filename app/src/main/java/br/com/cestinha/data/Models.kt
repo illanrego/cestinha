@@ -1,8 +1,10 @@
 package br.com.cestinha.data
 
 import java.time.Clock
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
+import java.time.temporal.TemporalAdjusters
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -283,6 +285,12 @@ fun localDateToPickerMillis(date: LocalDate): Long = date.atStartOfDay(ZoneOffse
 fun pickerMillisToLocalDate(millis: Long): LocalDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
 
 fun dayWindow(selected: LocalDate, days: Long = 3): List<LocalDate> = (-days..days).map(selected::plusDays)
+
+/** Monday-to-Sunday week that contains [date] (pt-BR calendar weeks start on Monday). */
+fun weekDates(date: LocalDate): List<LocalDate> {
+    val monday = date.with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+    return (0L..6L).map(monday::plusDays)
+}
 
 fun winProbabilityPercentages(game: Game, homeProbability: Double?): Pair<Int, Int>? {
     if (!game.status.isLive || homeProbability == null || !homeProbability.isFinite()) return null

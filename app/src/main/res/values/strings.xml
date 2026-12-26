@@ -190,4 +190,6 @@
     <string name="cancel">Cancelar</string>
     <string name="pick_date">Escolher data</string>
     <string name="next_prime_hint">Próximo no Prime: %1$s</string>
+    <string name="prev_week">Semana anterior</string>
+    <string name="next_week">Próxima semana</string>
 </resources>

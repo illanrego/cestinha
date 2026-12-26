@@ -191,4 +191,6 @@
     <string name="cancel">Cancel</string>
     <string name="pick_date">Pick a date</string>
     <string name="next_prime_hint">Next on Prime: %1$s</string>
+    <string name="prev_week">Previous week</string>
+    <string name="next_week">Next week</string>
 </resources>

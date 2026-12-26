@@ -22,10 +22,10 @@ without a League Pass.
 
 ### Features
 
-- **Jogos (home):** today's games in live / scheduled / finished groups on a 7-day strip, scores
-  in big tabular numbers, a live pulse with period and clock, pull-to-refresh and a 30-second
-  auto-refresh while a game is live. Tap the date to open a calendar and jump to any day; the
-  strip re-centers on it and a `Hoje` shortcut brings you back.
+- **Jogos (home):** today's games in live / scheduled / finished groups, scores in big tabular numbers, a live
+  pulse with period and clock, pull-to-refresh and a 30-second auto-refresh while a game is
+  live. The week strip runs Monday to Sunday with arrows for the previous/next week; tap the
+  date to open a calendar for any day and `Hoje` to jump back.
 - **Jogo:** quarter-by-quarter scores, team leaders, a stat comparison, the full boxscore
   (starters first, tap a player to expand the full line, DNP reasons), live win probability,
   injuries, venues and broadcasters. Scheduled games show date, venue, records and where to watch.
@@ -138,11 +138,11 @@ sem precisar de League Pass.
 
 ### Recursos
 
-- **Jogos (início):** jogos de hoje em grupos ao vivo / agendados / encerrados numa faixa de 7
-  dias, placares em números grandes, pulso de ao vivo com período e cronômetro, puxar para
-  atualizar e atualização automática a cada 30 segundos enquanto há jogo ao vivo. Toque na data
-  para abrir um calendário e pular para qualquer dia; a faixa se recentraliza e um atalho `Hoje`
-  volta para hoje.
+- **Jogos (início):** jogos de hoje em grupos ao vivo / agendados / encerrados, placares em números grandes, pulso
+  de ao vivo com período e cronômetro, puxar para atualizar e atualização automática a cada 30
+  segundos enquanto há jogo ao vivo. A faixa da semana vai de segunda a domingo, com setas para
+  a semana anterior/seguinte; toque na data para abrir um calendário e escolher qualquer dia, e
+  `Hoje` volta para hoje.
 - **Jogo:** placar por período, líderes de cada time, comparação de estatísticas, boxscore
   completo (titulares primeiro, toque no jogador para abrir a linha inteira, motivo de quem não
   jogou), probabilidade de vitória ao vivo, desfalques, ginásio e transmissões. Jogos agendados

@@ -7,7 +7,6 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,15 +22,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -74,7 +75,7 @@ import br.com.cestinha.data.Game
 import br.com.cestinha.data.PlayerHighlight
 import br.com.cestinha.data.PrimeBrazilGame
 import br.com.cestinha.data.Team
-import br.com.cestinha.data.dayWindow
+import br.com.cestinha.data.weekDates
 import br.com.cestinha.data.isMutedLoser
 import br.com.cestinha.data.isPrime
 import br.com.cestinha.data.localDateToPickerMillis
@@ -209,41 +210,57 @@ private fun ScoreboardHeader(
                 }
             }
         }
-        val scrollState = rememberScrollState()
-        LaunchedEffect(selected) { scrollState.scrollTo(0) }
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(scrollState).padding(horizontal = 20.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            dayWindow(selected).forEach { date ->
-                val selectedPill = date == selected
-                val todayPill = date == today
-                val accessibility = fullDate(date, locale)
-                val selectedLabel = stringResource(R.string.selected_state)
-                val shape = RoundedCornerShape(18.dp)
-                Column(
-                    Modifier
-                        .heightIn(min = 52.dp)
-                        .clip(shape)
-                        .background(if (selectedPill) Accent else Surface)
-                        .then(if (todayPill && !selectedPill) Modifier.border(1.dp, Accent.copy(alpha = 0.65f), shape) else Modifier)
-                        .clickable { onDateSelected(date) }
-                        .semantics {
-                            contentDescription = accessibility
-                            if (selectedPill) stateDescription = selectedLabel
-                        }
-                        .padding(horizontal = 15.dp, vertical = 8.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    val ink = if (selectedPill) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-                    Text(
-                        weekday(date, locale),
-                        fontSize = 12.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (selectedPill) ink else if (todayPill) Accent else TextMuted,
-                    )
-                    Text(date.dayOfMonth.toString(), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = ink)
+            IconButton(onClick = { onDateSelected(selected.plusWeeks(-1)) }, modifier = Modifier.size(40.dp)) {
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowLeft,
+                    contentDescription = stringResource(R.string.prev_week),
+                    tint = TextMuted,
+                )
+            }
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                weekDates(selected).forEach { date ->
+                    val selectedPill = date == selected
+                    val todayPill = date == today
+                    val accessibility = fullDate(date, locale)
+                    val selectedLabel = stringResource(R.string.selected_state)
+                    val shape = RoundedCornerShape(16.dp)
+                    Column(
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = 52.dp)
+                            .clip(shape)
+                            .background(if (selectedPill) Accent else Surface)
+                            .then(if (todayPill && !selectedPill) Modifier.border(1.dp, Accent.copy(alpha = 0.65f), shape) else Modifier)
+                            .clickable { onDateSelected(date) }
+                            .semantics {
+                                contentDescription = accessibility
+                                if (selectedPill) stateDescription = selectedLabel
+                            }
+                            .padding(vertical = 7.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        val ink = if (selectedPill) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+                        Text(
+                            weekday(date, locale),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            color = if (selectedPill) ink else if (todayPill) Accent else TextMuted,
+                        )
+                        Text(date.dayOfMonth.toString(), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = ink)
+                    }
                 }
+            }
+            IconButton(onClick = { onDateSelected(selected.plusWeeks(1)) }, modifier = Modifier.size(40.dp)) {
+                Icon(
+                    Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = stringResource(R.string.next_week),
+                    tint = TextMuted,
+                )
             }
         }
         FlowRow(

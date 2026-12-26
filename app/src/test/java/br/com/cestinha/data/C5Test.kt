@@ -116,6 +116,21 @@ class C5Test {
         assertNull(nextPrimeBrazilGame(prime, "20270430"))
     }
 
+    @Test fun `week view is monday to sunday and survives the year boundary`() {
+        // Sunday 27 Dec 2026 belongs to the week that starts Monday 21 Dec.
+        val sundayWeek = weekDates(LocalDate.of(2026, 12, 27))
+        assertEquals(LocalDate.of(2026, 12, 21), sundayWeek.first())
+        assertEquals(LocalDate.of(2026, 12, 27), sundayWeek.last())
+        assertEquals(java.time.DayOfWeek.MONDAY, sundayWeek.first().dayOfWeek)
+        // Monday 28 Dec 2026 opens the week that runs into January.
+        val newYearWeek = weekDates(LocalDate.of(2026, 12, 28))
+        assertEquals(LocalDate.of(2026, 12, 28), newYearWeek.first())
+        assertEquals(LocalDate.of(2027, 1, 3), newYearWeek.last())
+        // Arrows move exactly one week while keeping the weekday.
+        assertEquals(LocalDate.of(2027, 1, 3), LocalDate.of(2026, 12, 27).plusWeeks(1))
+        assertEquals(LocalDate.of(2026, 12, 20), LocalDate.of(2026, 12, 27).plusWeeks(-1))
+    }
+
     @Test fun `picker millis and day window behave in utc dates`() {
         val date = LocalDate.of(2026, 12, 29)
         assertEquals(date, pickerMillisToLocalDate(localDateToPickerMillis(date)))

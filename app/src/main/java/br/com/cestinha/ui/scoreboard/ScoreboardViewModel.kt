@@ -8,6 +8,7 @@ import br.com.cestinha.data.NbaRepositoryContract
 import br.com.cestinha.data.Origin
 import br.com.cestinha.data.FallbackReason
 import br.com.cestinha.data.PlayerHighlight
+import br.com.cestinha.data.PrimeBrazilGame
 import br.com.cestinha.data.Scoreboard
 import br.com.cestinha.data.shouldPollScoreboard
 import br.com.cestinha.data.topPerformers
@@ -39,6 +40,8 @@ class ScoreboardViewModel(
     val primeOnly: StateFlow<Boolean> = _primeOnly.asStateFlow()
     private val _highlights = MutableStateFlow<List<PlayerHighlight>>(emptyList())
     val highlights: StateFlow<List<PlayerHighlight>> = _highlights.asStateFlow()
+    private val _primeBrazil = MutableStateFlow<List<PrimeBrazilGame>>(emptyList())
+    val primeBrazil: StateFlow<List<PrimeBrazilGame>> = _primeBrazil.asStateFlow()
 
     var selectedDayKey: String = initialDayKey
         private set
@@ -46,9 +49,26 @@ class ScoreboardViewModel(
     private var pollJob: Job? = null
     private var highlightsJob: Job? = null
     private var highlightsDayKey: String? = null
+    private var primeJob: Job? = null
     private val detailCache = mutableMapOf<String, GameDetail>()
 
-    init { refresh() }
+    init {
+        refresh()
+        refreshPrime()
+    }
+
+    /** Brazilian Prime Video calendar; a failure leaves ESPN's own Prime flag as the only source. */
+    fun refreshPrime() {
+        if (primeJob?.isActive == true) return
+        primeJob = viewModelScope.launch(dispatcher) {
+            try {
+                _primeBrazil.value = repository.primeBrazilGames().data
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Throwable) {
+            }
+        }
+    }
 
     fun togglePrimeOnly() { _primeOnly.value = !_primeOnly.value }
 
@@ -62,6 +82,7 @@ class ScoreboardViewModel(
         _highlights.value = emptyList()
         _state.value = UiState.Loading
         refresh()
+        if (_primeBrazil.value.isEmpty()) refreshPrime()
     }
 
     fun refresh() {
@@ -152,5 +173,6 @@ class ScoreboardViewModel(
         pollJob?.cancel()
         requestJob?.cancel()
         highlightsJob?.cancel()
+        primeJob?.cancel()
     }
 }

@@ -24,7 +24,8 @@ without a League Pass.
 
 - **Jogos (home):** today's games in live / scheduled / finished groups on a 7-day strip, scores
   in big tabular numbers, a live pulse with period and clock, pull-to-refresh and a 30-second
-  auto-refresh while a game is live.
+  auto-refresh while a game is live. Tap the date to open a calendar and jump to any day; the
+  strip re-centers on it and a `Hoje` shortcut brings you back.
 - **Jogo:** quarter-by-quarter scores, team leaders, a stat comparison, the full boxscore
   (starters first, tap a player to expand the full line, DNP reasons), live win probability,
   injuries, venues and broadcasters. Scheduled games show date, venue, records and where to watch.
@@ -41,8 +42,10 @@ without a League Pass.
   games first in Jogos and its tile first in Times. Local notifications fire on game day and on
   the final score. Standings are never reordered, only starred.
 - **Destaques:** the top five individual performances across the day's finished games.
-- **Prime Video:** a small badge on every game ESPN lists on Prime Video, on cards, team
-  schedules and game pages, plus a **Só Prime Video** filter on Jogos.
+- **Prime Video:** a small badge on Prime Video games (on cards, team schedules and game pages)
+  plus a **Só Prime Video** filter on Jogos. Brazil's Prime package is not the US one, so the app
+  merges ESPN's US Prime tag with the Brazilian Prime calendar (MIN x GSW, MIA x DAL etc.). When
+  the filter finds nothing on a day, a `Próximo no Prime` shortcut jumps to the next Prime game.
 - **Two languages:** Portuguese and English, whole app, switched with the `PT · EN` pill in the
   header. First launch follows the device language.
 - **Two time zones:** tip-off times show your local time with the original Eastern time in
@@ -64,6 +67,10 @@ source can be swapped without touching the UI.
   as the test contract.
 - The playoff bracket is a projection. There is no reachable playoff-series feed, so **Chave**
   builds the play-in and first-round matchups from the current seeds and says so on screen.
+- The Brazilian Prime Video schedule (all 142 regular-season games, Brasília times) is read from
+  Hoops Brasil's season calendar, because ESPN's broadcasts field only carries the American
+  national listings. It is a third-party list: a flexed game can drift until that page is updated,
+  and the app then falls back to ESPN's own Prime flag only.
 - All team names, scores, headlines and other data belong to ESPN and the NBA. This project is
   not affiliated with or endorsed by either. It is a personal app, sideloaded by its author.
 
@@ -133,7 +140,9 @@ sem precisar de League Pass.
 
 - **Jogos (início):** jogos de hoje em grupos ao vivo / agendados / encerrados numa faixa de 7
   dias, placares em números grandes, pulso de ao vivo com período e cronômetro, puxar para
-  atualizar e atualização automática a cada 30 segundos enquanto há jogo ao vivo.
+  atualizar e atualização automática a cada 30 segundos enquanto há jogo ao vivo. Toque na data
+  para abrir um calendário e pular para qualquer dia; a faixa se recentraliza e um atalho `Hoje`
+  volta para hoje.
 - **Jogo:** placar por período, líderes de cada time, comparação de estatísticas, boxscore
   completo (titulares primeiro, toque no jogador para abrir a linha inteira, motivo de quem não
   jogou), probabilidade de vitória ao vivo, desfalques, ginásio e transmissões. Jogos agendados
@@ -152,8 +161,11 @@ sem precisar de League Pass.
   Notificações locais chegam no dia do jogo e no placar final. A classificação nunca é
   reordenada, só marcada.
 - **Destaques:** as cinco melhores atuações individuais entre os jogos encerrados do dia.
-- **Prime Video:** um selo nos jogos que a ESPN lista no Prime Video, nos cards, na agenda do
-  time e na página do jogo, além do filtro **Só Prime Video** em Jogos.
+- **Prime Video:** um selo nos jogos do Prime Video (cards, agenda do time e página do jogo)
+  além do filtro **Só Prime Video** em Jogos. O pacote brasileiro do Prime não é o mesmo dos EUA,
+  então o app junta o selo americano da ESPN com o calendário brasileiro do Prime (MIN x GSW,
+  MIA x DAL etc.). Quando o filtro não encontra nada no dia, um atalho `Próximo no Prime` pula
+  para o próximo jogo do Prime.
 - **Dois idiomas:** português e inglês no app inteiro, trocados pelo botão `PT · EN` no topo.
   Na primeira abertura o app segue o idioma do aparelho.
 - **Dois fusos:** horários de início aparecem no seu fuso local com o horário original do Leste
@@ -175,6 +187,10 @@ Sem chave de API, sem login, sem backend próprio. O app conversa com uma única
   `app/src/test/resources/fixtures/`, como contrato dos testes.
 - A chave dos playoffs é uma projeção. Não existe feed de séries de playoffs acessível, então a
   **Chave** monta o play-in e a primeira rodada com as seeds atuais e diz isso na tela.
+- A grade brasileira do Prime Video (os 142 jogos da temporada regular, horários de Brasília) é
+  lida do calendário da temporada publicado pelo Hoops Brasil, porque o campo de transmissões da
+  ESPN só traz a grade nacional americana. É uma lista de terceiros: um jogo remarcado pode
+  ficar desatualizado até a página ser corrigida, e aí o app volta a usar só o selo da ESPN.
 - Nomes de times, placares, manchetes e o restante dos dados pertencem à ESPN e à NBA. Este
   projeto não é afiliado nem endossado por nenhuma das duas. É um app pessoal, instalado pelo
   próprio autor por sideload.

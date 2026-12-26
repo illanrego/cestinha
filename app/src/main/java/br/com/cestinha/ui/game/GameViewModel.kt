@@ -7,6 +7,7 @@ import br.com.cestinha.data.FallbackReason
 import br.com.cestinha.data.GameDetail
 import br.com.cestinha.data.NbaRepositoryContract
 import br.com.cestinha.data.Origin
+import br.com.cestinha.data.PrimeBrazilGame
 import br.com.cestinha.ui.UiState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -28,8 +29,27 @@ class GameViewModel(
     val state: StateFlow<UiState<GameDetail>> = _state.asStateFlow()
     private var requestJob: Job? = null
     private var pollJob: Job? = null
+    private val _primeBrazil = MutableStateFlow<List<PrimeBrazilGame>>(emptyList())
+    val primeBrazil: StateFlow<List<PrimeBrazilGame>> = _primeBrazil.asStateFlow()
+    private var primeJob: Job? = null
 
-    init { refresh() }
+    init {
+        refresh()
+        loadPrime()
+    }
+
+    /** Loaded once per screen, not on every live poll tick. */
+    fun loadPrime() {
+        if (primeJob?.isActive == true) return
+        primeJob = viewModelScope.launch(dispatcher) {
+            try {
+                _primeBrazil.value = repository.primeBrazilGames().data
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Throwable) {
+            }
+        }
+    }
 
     fun refresh() {
         if (requestJob?.isActive == true) return
@@ -63,6 +83,12 @@ class GameViewModel(
                 delay(pollIntervalMs)
             }
         }
+    }
+
+    override fun onCleared() {
+        requestJob?.cancel()
+        pollJob?.cancel()
+        primeJob?.cancel()
     }
 
     private fun GameDetail.mergeMissing(new: GameDetail): GameDetail {

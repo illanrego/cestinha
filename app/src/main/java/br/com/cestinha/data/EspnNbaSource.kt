@@ -42,6 +42,11 @@ class EspnNbaSource(
 
     override suspend fun news() = fetch("news", emptyMap(), parser::news)
 
+    override suspend fun primeBrazilGames(): Fetched<List<PrimeBrazilGame>> {
+        val body = requestBody(PRIME_BRAZIL_SOURCE_URL.toHttpUrl(), BROWSER_USER_AGENT)
+        return Fetched(PrimeBrazilParser.parse(body), Origin.NETWORK, nowEpochMs(), body)
+    }
+
     override fun parseScoreboard(raw: String) = parser.scoreboard(raw)
     override fun parseGameDetail(raw: String) = parser.detail(raw)
     override fun parseTeams(raw: String) = parser.teams(raw)
@@ -51,6 +56,7 @@ class EspnNbaSource(
     override fun parseDivisions(raw: String) = parser.divisions(raw)
     override fun parseSeason(raw: String) = parser.season(raw)
     override fun parseNews(raw: String) = parser.news(raw)
+    override fun parsePrimeBrazil(raw: String) = PrimeBrazilParser.parse(raw)
 
     private suspend fun <T> fetch(path: String, query: Map<String, String>, parse: (String) -> T): Fetched<T> {
         val url = base.newBuilder().addPathSegments(path).apply {
@@ -64,13 +70,15 @@ class EspnNbaSource(
         return Fetched(parse(body), Origin.NETWORK, nowEpochMs(), body)
     }
 
-    private suspend fun requestBody(url: okhttp3.HttpUrl): String {
-        val request = Request.Builder().url(url).header("User-Agent", "Cestinha/0.1 Android").build()
+    private suspend fun requestBody(url: okhttp3.HttpUrl, userAgent: String = "Cestinha/0.1 Android"): String {
+        val request = Request.Builder().url(url).header("User-Agent", userAgent).build()
         return client.newCall(request).awaitBody()
     }
 }
 
 const val STANDINGS_URL = "https://site.web.api.espn.com/apis/v2/sports/basketball/nba/standings"
+private const val BROWSER_USER_AGENT =
+    "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 
 private suspend fun Call.awaitBody(): String = suspendCancellableCoroutine { continuation ->
     continuation.invokeOnCancellation { cancel() }

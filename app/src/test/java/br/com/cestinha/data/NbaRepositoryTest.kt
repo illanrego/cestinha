@@ -111,6 +111,21 @@ class NbaRepositoryTest {
         assertEquals(6, cached.data.size)
     }
 
+    @Test fun `prime brazil calendar is parsed from html, cached and falls back`() = runBlocking {
+        val source = FakeSource(parser).also { it.primeRaw = fixture("prime_br_hoops.html") }
+        val cache = temporaryFolder.newFolder("prime-cache")
+        val repository = NbaRepository(source, cache)
+        val fresh = repository.primeBrazilGames()
+        assertEquals(Origin.NETWORK, fresh.origin)
+        assertTrue(fresh.data.size > 120)
+        assertEquals(2, cache.listFiles()?.size)
+        source.failure = IOException("offline")
+        val cached = repository.primeBrazilGames()
+        assertEquals(Origin.CACHE, cached.origin)
+        assertEquals(1234L, cached.fetchedAtEpochMs)
+        assertEquals(fresh.data.size, cached.data.size)
+    }
+
     private fun fixture(name: String): String = checkNotNull(javaClass.classLoader?.getResource("fixtures/$name")).readText()
 }
 
@@ -119,6 +134,7 @@ private class FakeSource(private val parser: EspnParser) : NbaSource {
     var raw: String = "{\"events\":[]}"
     var standingsRaw: String = "{\"children\":[]}"
     var newsRaw: String = "{\"articles\":[]}"
+    var primeRaw: String = ""
     override suspend fun scoreboard(dayKey: String): Fetched<Scoreboard> {
         failure?.let { throw it }
         return Fetched(Scoreboard(emptyList()), Origin.NETWORK, 1234L, raw)
@@ -133,6 +149,10 @@ private class FakeSource(private val parser: EspnParser) : NbaSource {
     }
     override suspend fun divisions(): Fetched<List<DivisionStandings>> = error("unused")
     override suspend fun season(year: Int): Fetched<SeasonInfo> = error("unused")
+    override suspend fun primeBrazilGames(): Fetched<List<PrimeBrazilGame>> {
+        failure?.let { throw it }
+        return Fetched(PrimeBrazilParser.parse(primeRaw), Origin.NETWORK, 1234L, primeRaw)
+    }
     override suspend fun news(): Fetched<List<NewsArticle>> {
         failure?.let { throw it }
         return Fetched(parser.news(newsRaw), Origin.NETWORK, 1234L, newsRaw)
@@ -146,4 +166,5 @@ private class FakeSource(private val parser: EspnParser) : NbaSource {
     override fun parseDivisions(raw: String) = parser.divisions(raw)
     override fun parseSeason(raw: String) = parser.season(raw)
     override fun parseNews(raw: String) = parser.news(raw)
+    override fun parsePrimeBrazil(raw: String) = PrimeBrazilParser.parse(raw)
 }

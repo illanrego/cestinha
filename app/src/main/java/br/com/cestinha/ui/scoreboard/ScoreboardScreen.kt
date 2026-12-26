@@ -26,15 +26,24 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -63,9 +72,15 @@ import androidx.core.os.LocaleListCompat
 import br.com.cestinha.R
 import br.com.cestinha.data.Game
 import br.com.cestinha.data.PlayerHighlight
+import br.com.cestinha.data.PrimeBrazilGame
 import br.com.cestinha.data.Team
+import br.com.cestinha.data.dayWindow
 import br.com.cestinha.data.isMutedLoser
+import br.com.cestinha.data.isPrime
+import br.com.cestinha.data.localDateToPickerMillis
 import br.com.cestinha.data.nbaDay
+import br.com.cestinha.data.nextPrimeBrazilGame
+import br.com.cestinha.data.pickerMillisToLocalDate
 import br.com.cestinha.data.visibleScore
 import br.com.cestinha.data.filterPrimeGames
 import br.com.cestinha.data.prioritizeFavoriteGames
@@ -73,6 +88,7 @@ import br.com.cestinha.ui.FavoritesUiState
 import br.com.cestinha.ui.LocalFavorites
 import br.com.cestinha.ui.UiState
 import br.com.cestinha.ui.appLocale
+import br.com.cestinha.ui.dayMonth
 import br.com.cestinha.ui.fullDate
 import br.com.cestinha.ui.weekday
 import br.com.cestinha.ui.components.AppIcons
@@ -87,6 +103,7 @@ import br.com.cestinha.ui.theme.Accent
 import br.com.cestinha.ui.theme.Surface
 import br.com.cestinha.ui.theme.TextMuted
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
@@ -102,6 +119,7 @@ fun ScoreboardScreen(
     val content = state as? UiState.Content
     val primeOnly by viewModel.primeOnly.collectAsStateWithLifecycle()
     val highlights by viewModel.highlights.collectAsStateWithLifecycle()
+    val primeBrazil by viewModel.primeBrazil.collectAsStateWithLifecycle()
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val today by produceState(initialValue = nbaDay(), lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) {
@@ -143,14 +161,24 @@ fun ScoreboardScreen(
                     1 -> LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(20.dp)) {
                         item { ErrorCard(viewModel::refresh) }
                     }
-                    else -> GameList(content?.data?.games.orEmpty(), content?.stale == true, primeOnly, highlights, selectedDate == today, onGame)
+                    else -> GameList(
+                        games = content?.data?.games.orEmpty(),
+                        stale = content?.stale == true,
+                        primeOnly = primeOnly,
+                        primeBrazil = primeBrazil,
+                        highlights = highlights,
+                        isToday = selectedDate == today,
+                        selectedDayKey = selectedDate.format(DateTimeFormatter.BASIC_ISO_DATE),
+                        onDateSelected = onDateSelected,
+                        onGame = onGame,
+                    )
                 }
             }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 private fun ScoreboardHeader(
     selected: LocalDate,
@@ -160,22 +188,34 @@ private fun ScoreboardHeader(
     onPrimeToggle: () -> Unit,
 ) {
     val locale = appLocale()
+    var showPicker by remember { mutableStateOf(false) }
     Column(Modifier.padding(top = 16.dp, bottom = 8.dp)) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.games), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
             LanguagePill(locale.language)
         }
-        Text(
-            fullDate(selected, locale),
-            color = TextMuted,
-            modifier = Modifier.padding(horizontal = 20.dp, vertical = 2.dp),
-        )
+        Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable { showPicker = true }.padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(fullDate(selected, locale), color = TextMuted)
+                Icon(Icons.Default.DateRange, contentDescription = stringResource(R.string.pick_date), tint = TextMuted, modifier = Modifier.size(16.dp))
+            }
+            if (selected != today) {
+                TextButton(onClick = { onDateSelected(today) }, modifier = Modifier.heightIn(min = 40.dp)) {
+                    Text(stringResource(R.string.today), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                }
+            }
+        }
+        val scrollState = rememberScrollState()
+        LaunchedEffect(selected) { scrollState.scrollTo(0) }
         Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 14.dp),
+            Modifier.fillMaxWidth().horizontalScroll(scrollState).padding(horizontal = 20.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            (-3L..3L).forEach { offset ->
-                val date = today.plusDays(offset)
+            dayWindow(selected).forEach { date ->
                 val selectedPill = date == selected
                 val todayPill = date == today
                 val accessibility = fullDate(date, locale)
@@ -216,6 +256,21 @@ private fun ScoreboardHeader(
             if (favorites.ids.isNotEmpty()) {
                 FavoritesFirstChip(active = favorites.favoritesFirst, onClick = { favorites.setFavoritesFirst(!favorites.favoritesFirst) })
             }
+        }
+    }
+    if (showPicker) {
+        val pickerState = rememberDatePickerState(initialSelectedDateMillis = localDateToPickerMillis(selected))
+        DatePickerDialog(
+            onDismissRequest = { showPicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    pickerState.selectedDateMillis?.let { onDateSelected(pickerMillisToLocalDate(it)) }
+                    showPicker = false
+                }) { Text(stringResource(R.string.confirm)) }
+            },
+            dismissButton = { TextButton(onClick = { showPicker = false }) { Text(stringResource(R.string.cancel)) } },
+        ) {
+            DatePicker(state = pickerState)
         }
     }
 }
@@ -289,12 +344,16 @@ private fun GameList(
     games: List<Game>,
     stale: Boolean,
     primeOnly: Boolean,
+    primeBrazil: List<PrimeBrazilGame>,
     highlights: List<PlayerHighlight>,
     isToday: Boolean,
+    selectedDayKey: String,
+    onDateSelected: (LocalDate) -> Unit,
     onGame: (String) -> Unit,
 ) {
     val favorites = LocalFavorites.current
-    val visibleGames = filterPrimeGames(games, primeOnly)
+    val locale = appLocale()
+    val visibleGames = filterPrimeGames(games, primeOnly, primeBrazil)
     fun prioritised(list: List<Game>) = prioritizeFavoriteGames(list, favorites.ids, favorites.favoritesFirst)
     val sections = listOf(
         R.plurals.live_games to prioritised(visibleGames.filter { it.status.isLive }),
@@ -307,9 +366,21 @@ private fun GameList(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (visibleGames.isEmpty()) {
-            item {
-                Box(Modifier.fillParentMaxHeight(0.65f).fillMaxWidth(), contentAlignment = Alignment.Center) {
+            val nextPrime = if (primeOnly) nextPrimeBrazilGame(primeBrazil, selectedDayKey) else null
+            item(key = "empty") {
+                Column(
+                    Modifier.fillParentMaxHeight(0.62f).fillMaxWidth().padding(horizontal = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
                     Text(stringResource(if (primeOnly) R.string.empty_prime_day else R.string.empty_day), color = TextMuted, textAlign = TextAlign.Center)
+                    if (nextPrime != null) {
+                        Spacer(Modifier.heightIn(min = 8.dp))
+                        val label = "${dayMonth(nextPrime.startBr, locale)} · ${nextPrime.awayName} x ${nextPrime.homeName}"
+                        TextButton(onClick = { onDateSelected(LocalDate.parse(nextPrime.dayKey, DateTimeFormatter.BASIC_ISO_DATE)) }) {
+                            Text(stringResource(R.string.next_prime_hint, label), textAlign = TextAlign.Center)
+                        }
+                    }
                 }
             }
         }
@@ -318,7 +389,7 @@ private fun GameList(
                 item(key = "header-$label") {
                     Text(pluralStringResource(label, entries.size, entries.size), style = MaterialTheme.typography.labelSmall, color = TextMuted, modifier = Modifier.padding(top = 8.dp))
                 }
-                items(entries, key = Game::id) { game -> GameCard(game, stale, favorites.ids, onGame) }
+                items(entries, key = Game::id) { game -> GameCard(game, stale, favorites.ids, primeBrazil, onGame) }
             }
         }
         if (highlights.isNotEmpty()) {
@@ -360,7 +431,7 @@ private fun HighlightsCard(highlights: List<PlayerHighlight>) {
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
-private fun GameCard(game: Game, stale: Boolean, favoriteIds: Set<String>, onGame: (String) -> Unit) {
+private fun GameCard(game: Game, stale: Boolean, favoriteIds: Set<String>, primeBrazil: List<PrimeBrazilGame>, onGame: (String) -> Unit) {
     val shape = RoundedCornerShape(22.dp)
     Box(
         Modifier.fillMaxWidth().clip(shape).background(Surface).clickable { onGame(game.id) }.padding(18.dp),
@@ -368,7 +439,7 @@ private fun GameCard(game: Game, stale: Boolean, favoriteIds: Set<String>, onGam
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 StatusPill(game, stale)
-                if (game.isPrimeVideo()) PrimeVideoBadge()
+                if (game.isPrime(primeBrazil)) PrimeVideoBadge()
             }
             game.away?.let { TeamRow(it.team, visibleScore(it, game.status), isMutedLoser(it, game.status), it.team.id in favoriteIds) }
             game.home?.let { TeamRow(it.team, visibleScore(it, game.status), isMutedLoser(it, game.status), it.team.id in favoriteIds) }

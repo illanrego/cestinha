@@ -51,6 +51,8 @@ import br.com.cestinha.data.Game
 import br.com.cestinha.data.Roster
 import br.com.cestinha.data.RosterPlayer
 import br.com.cestinha.data.Team
+import br.com.cestinha.data.PrimeBrazilGame
+import br.com.cestinha.data.isPrime
 import br.com.cestinha.data.formatHeightMetres
 import br.com.cestinha.data.formatWinPercentage
 import br.com.cestinha.data.formatGamesBehind
@@ -80,6 +82,7 @@ import br.com.cestinha.ui.scheduleDate
 @Composable
 fun TeamScreen(viewModel: TeamViewModel, onBack: () -> Unit, onGame: (String) -> Unit, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val primeBrazil by viewModel.primeBrazil.collectAsStateWithLifecycle()
     val content = state as? UiState.Content
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Column(modifier.fillMaxSize()) {
@@ -104,7 +107,7 @@ fun TeamScreen(viewModel: TeamViewModel, onBack: () -> Unit, onGame: (String) ->
                             onToggleFavorite = { favorites.toggleFavorite(page.team.id) },
                         )
                         SegmentedTabs(tab) { tab = it }
-                        if (tab == 0) ScheduleTab(page, onGame) else RosterTab(page.roster)
+                        if (tab == 0) ScheduleTab(page, onGame, primeBrazil) else RosterTab(page.roster)
                     }
                 }
             }
@@ -153,7 +156,7 @@ private fun SegmentedTabs(selected: Int, onSelected: (Int) -> Unit) {
 }
 
 @Composable
-private fun ScheduleTab(page: TeamPage, onGame: (String) -> Unit) {
+private fun ScheduleTab(page: TeamPage, onGame: (String) -> Unit, primeBrazil: List<PrimeBrazilGame>) {
     val team = page.team
     val games = page.schedule?.games.orEmpty()
     val (upcoming, results) = splitSchedule(games)
@@ -166,15 +169,15 @@ private fun ScheduleTab(page: TeamPage, onGame: (String) -> Unit) {
         if (page.standing != null) item { ClassificationCard(page) }
         item { SectionTitle(stringResource(R.string.upcoming)) }
         if (upcoming.isEmpty()) item { EmptyLine(stringResource(R.string.no_upcoming)) }
-        items(upcoming, key = { "next-${it.id}" }) { ScheduleRow(team, it, onGame) }
+        items(upcoming, key = { "next-${it.id}" }) { ScheduleRow(team, it, onGame, primeBrazil) }
         item { SectionTitle(stringResource(R.string.results), Modifier.padding(top = 10.dp)) }
         if (results.isEmpty()) item { EmptyLine(stringResource(R.string.no_results)) }
-        items(results, key = { "result-${it.id}" }) { ScheduleRow(team, it, onGame) }
+        items(results, key = { "result-${it.id}" }) { ScheduleRow(team, it, onGame, primeBrazil) }
     }
 }
 
 @Composable
-private fun ScheduleRow(selectedTeam: Team, game: Game, onGame: (String) -> Unit) {
+private fun ScheduleRow(selectedTeam: Team, game: Game, onGame: (String) -> Unit, primeBrazil: List<PrimeBrazilGame>) {
     val selected = game.competitors.firstOrNull { it.team.id == selectedTeam.id || it.team.abbreviation == selectedTeam.abbreviation }
     val opponent = game.competitors.firstOrNull { it !== selected } ?: return
     val marker = if (selected?.homeAway == "home") stringResource(R.string.versus) else stringResource(R.string.at)
@@ -196,7 +199,7 @@ private fun ScheduleRow(selectedTeam: Team, game: Game, onGame: (String) -> Unit
         }
         Row(Modifier.padding(start = 62.dp, top = 7.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(date, color = TextMuted, fontSize = 12.sp)
-            if (game.isPrimeVideo()) PrimeVideoBadge()
+            if (game.isPrime(primeBrazil)) PrimeVideoBadge()
         }
     }
 }

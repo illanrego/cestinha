@@ -10,9 +10,11 @@ import br.com.cestinha.data.TeamSchedule
 import br.com.cestinha.data.Standings
 import br.com.cestinha.data.DivisionStandings
 import br.com.cestinha.data.StandingEntry
+import br.com.cestinha.data.PrimeBrazilGame
 import br.com.cestinha.ui.UiState
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -58,7 +60,26 @@ class TeamViewModel(
 ) : ViewModel() {
     private val _state = MutableStateFlow<UiState<TeamPage>>(UiState.Loading)
     val state: StateFlow<UiState<TeamPage>> = _state.asStateFlow()
-    init { retry() }
+    private val _primeBrazil = MutableStateFlow<List<PrimeBrazilGame>>(emptyList())
+    val primeBrazil: StateFlow<List<PrimeBrazilGame>> = _primeBrazil.asStateFlow()
+    private var primeJob: Job? = null
+
+    init {
+        retry()
+        loadPrime()
+    }
+
+    fun loadPrime() {
+        if (primeJob?.isActive == true) return
+        primeJob = viewModelScope.launch(dispatcher) {
+            try {
+                _primeBrazil.value = repository.primeBrazilGames().data
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Throwable) {
+            }
+        }
+    }
     fun retry() = viewModelScope.launch(dispatcher) {
         val prior = (_state.value as? UiState.Content)?.data
         try {

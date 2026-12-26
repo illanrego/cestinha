@@ -19,6 +19,7 @@ interface NbaRepositoryContract {
     suspend fun divisions(): Fetched<List<DivisionStandings>>
     suspend fun season(year: Int): Fetched<SeasonInfo>
     suspend fun news(): Fetched<List<NewsArticle>>
+    suspend fun primeBrazilGames(): Fetched<List<PrimeBrazilGame>>
 }
 
 class NbaRepository(
@@ -77,6 +78,12 @@ class NbaRepository(
         key = "/news",
         network = source::news,
         parse = source::parseNews,
+    )
+
+    override suspend fun primeBrazilGames(): Fetched<List<PrimeBrazilGame>> = cached(
+        key = "/prime-br",
+        network = source::primeBrazilGames,
+        parse = source::parsePrimeBrazil,
     )
 
     private suspend fun <T> cached(

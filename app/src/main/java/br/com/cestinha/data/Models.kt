@@ -4,6 +4,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
@@ -273,8 +274,15 @@ fun formatTipOff(
     return "$local (${formatter.withZone(etZone).format(instant)} ET)"
 }
 
-fun filterPrimeGames(games: List<Game>, primeOnly: Boolean): List<Game> =
-    if (primeOnly) games.filter(Game::isPrimeVideo) else games
+fun filterPrimeGames(games: List<Game>, primeOnly: Boolean, primeBrazil: List<PrimeBrazilGame> = emptyList()): List<Game> =
+    if (primeOnly) games.filter { it.isPrime(primeBrazil) } else games
+
+/** Material 3 date pickers exchange UTC-midnight millis for a calendar date; keep that at the edge. */
+fun localDateToPickerMillis(date: LocalDate): Long = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+
+fun pickerMillisToLocalDate(millis: Long): LocalDate = Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()
+
+fun dayWindow(selected: LocalDate, days: Long = 3): List<LocalDate> = (-days..days).map(selected::plusDays)
 
 fun winProbabilityPercentages(game: Game, homeProbability: Double?): Pair<Int, Int>? {
     if (!game.status.isLive || homeProbability == null || !homeProbability.isFinite()) return null

@@ -51,6 +51,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import br.com.cestinha.R
 import br.com.cestinha.data.Game
 import br.com.cestinha.data.GameDetail
+import br.com.cestinha.data.PrimeBrazilGame
+import br.com.cestinha.data.isPrime
+import br.com.cestinha.data.isPrimeBrazil
 import br.com.cestinha.data.Leader
 import br.com.cestinha.data.PlayerLine
 import br.com.cestinha.data.TeamBoxscore
@@ -81,6 +84,7 @@ import kotlin.math.roundToInt
 fun GameScreen(viewModel: GameViewModel, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val content = state as? UiState.Content
+    val primeBrazil by viewModel.primeBrazil.collectAsStateWithLifecycle()
     LifecycleResumeEffect(viewModel) {
         viewModel.setResumed(true)
         onPauseOrDispose { viewModel.setResumed(false) }
@@ -97,7 +101,7 @@ fun GameScreen(viewModel: GameViewModel, onBack: () -> Unit, modifier: Modifier 
             when (branch) {
                 0 -> SkeletonCards(Modifier.padding(20.dp))
                 1 -> ErrorCard(viewModel::refresh, Modifier.padding(20.dp))
-                else -> content?.data?.let { GameContent(it, content.stale) }
+                else -> content?.data?.let { GameContent(it, content.stale, primeBrazil) }
             }
         }
     }
@@ -119,7 +123,7 @@ private fun DetailTopBar(game: Game?, onBack: () -> Unit) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun GameContent(detail: GameDetail, stale: Boolean) {
+private fun GameContent(detail: GameDetail, stale: Boolean, primeBrazil: List<PrimeBrazilGame>) {
     val game = detail.game
     LazyColumn(
         Modifier.fillMaxSize(),
@@ -128,7 +132,7 @@ private fun GameContent(detail: GameDetail, stale: Boolean) {
     ) {
         item { GameHero(game, stale) }
         if (game.status.isPre) item { Pregame(game) }
-        if (game.broadcasts.isNotEmpty()) item { BroadcastRow(game) }
+        if (game.broadcasts.isNotEmpty() || game.isPrimeBrazil(primeBrazil)) item { BroadcastRow(game, primeBrazil) }
         if (game.status.isLive && detail.winProbabilityHome != null) item { WinProbability(detail) }
         if (!game.status.isPre && game.competitors.any { it.linescores.isNotEmpty() }) item { PeriodScore(game) }
         if (detail.injuries.any { it.players.isNotEmpty() }) item { Injuries(detail.injuries) }
@@ -182,11 +186,11 @@ private fun Pregame(game: Game) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun BroadcastRow(game: Game) {
+private fun BroadcastRow(game: Game, primeBrazil: List<PrimeBrazilGame>) {
     val others = game.broadcasts.filterNot { it.equals("Prime Video", ignoreCase = true) }
     SectionBlock(stringResource(R.string.broadcast)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (game.isPrimeVideo()) PrimeVideoBadge()
+            if (game.isPrime(primeBrazil)) PrimeVideoBadge()
             others.forEach { Text(it, color = TextMuted, fontSize = 13.sp) }
         }
     }

@@ -175,6 +175,7 @@ class C4Test {
 }
 
 private class C4Repository : NbaRepositoryContract {
+    override suspend fun primeBrazilGames(): Fetched<List<PrimeBrazilGame>> = error("unused")
     var error: Throwable? = null
     override suspend fun news(): Fetched<List<NewsArticle>> {
         error?.let { throw it }

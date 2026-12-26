@@ -27,3 +27,6 @@ fun scheduleDate(instant: Instant, locale: Locale, zone: ZoneId = ZoneId.systemD
 
 fun weekday(date: LocalDate, locale: Locale): String =
     date.dayOfWeek.getDisplayName(TextStyle.SHORT, locale).removeSuffix(".")
+
+fun dayMonth(instant: Instant, locale: Locale, zone: ZoneId = ZoneId.systemDefault()): String =
+    DateTimeFormatter.ofPattern(if (locale.language == "pt") "EEE, d MMM" else "EEE, MMM d", locale).withZone(zone).format(instant)

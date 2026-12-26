@@ -1,6 +1,7 @@
 package br.com.cestinha.ui.scoreboard
 
 import br.com.cestinha.data.NewsArticle
+import br.com.cestinha.data.PrimeBrazilGame
 
 import br.com.cestinha.data.Fetched
 import br.com.cestinha.data.Game
@@ -125,4 +126,5 @@ private class ViewModelRepository : NbaRepositoryContract {
     override suspend fun divisions(): Fetched<List<DivisionStandings>> = error("unused")
     override suspend fun season(year: Int): Fetched<SeasonInfo> = error("unused")
     override suspend fun news(): Fetched<List<NewsArticle>> = error("unused")
+    override suspend fun primeBrazilGames(): Fetched<List<PrimeBrazilGame>> = error("unused")
 }

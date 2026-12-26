@@ -1,5 +1,7 @@
 # Cestinha
 
+**Site / download:** https://illanrego.github.io/cestinha/ · **APK:** [cestinha.apk](https://github.com/illanrego/cestinha/releases/latest/download/cestinha.apk)
+
 A minimal NBA companion for Android. Scores, standings, teams and headlines without the noise.
 Built for the fan who wants to answer one question in two taps: *is there a game today, and what's the score?*
 

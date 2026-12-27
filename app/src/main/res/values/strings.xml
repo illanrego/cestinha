@@ -219,4 +219,21 @@
     <string name="favorites_title">Favoritos</string>
     <string name="conference_other">Outros</string>
     <string name="team_conference_location">%1$s · %2$s</string>
+    <string name="settings">Ajustes</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_theme">Tema</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="theme_light">Claro</string>
+    <string name="settings_reminder_title">Marcar pra assistir: avisar antes</string>
+    <string name="reminder_15">15 min antes</string>
+    <string name="reminder_30">30 min antes</string>
+    <string name="reminder_60">1h antes</string>
+    <string name="reminder_120">2h antes</string>
+    <string name="settings_about">Sobre o Cestinha</string>
+    <string name="watch_add">Marcar pra assistir</string>
+    <string name="watch_remove">Remover de assistir</string>
+    <string name="watch_reminder">Avisar: %1$s</string>
+    <string name="watch_reminder_dialog">Quando avisar?</string>
+    <string name="reminder_specific">Escolher horário</string>
+    <string name="alert_watch_title">Marcado pra assistir</string>
 </resources>

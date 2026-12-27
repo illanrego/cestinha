@@ -54,6 +54,46 @@ object AppIcons {
         }.build()
     }
 
+    /** Filled bookmark: game marked to watch. */
+    val Bookmark: ImageVector by lazy {
+        ImageVector.Builder("Bookmark", 24.dp, 24.dp, 24f, 24f).apply {
+            path(fill = SolidColor(Color.Black)) {
+                moveTo(7f, 3f)
+                lineTo(17f, 3f)
+                curveTo(17.6f, 3f, 18f, 3.4f, 18f, 4f)
+                lineTo(18f, 21f)
+                lineTo(12f, 17f)
+                lineTo(6f, 21f)
+                lineTo(6f, 4f)
+                curveTo(6f, 3.4f, 6.4f, 3f, 7f, 3f)
+                close()
+            }
+        }.build()
+    }
+
+    /** Outlined bookmark: not marked. */
+    val BookmarkOutline: ImageVector by lazy {
+        ImageVector.Builder("BookmarkOutline", 24.dp, 24.dp, 24f, 24f).apply {
+            path(
+                fill = SolidColor(Color.Transparent),
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 1.8f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ) {
+                moveTo(7f, 3f)
+                lineTo(17f, 3f)
+                curveTo(17.6f, 3f, 18f, 3.4f, 18f, 4f)
+                lineTo(18f, 21f)
+                lineTo(12f, 17f)
+                lineTo(6f, 21f)
+                lineTo(6f, 4f)
+                curveTo(6f, 3.4f, 6.4f, 3f, 7f, 3f)
+                close()
+            }
+        }.build()
+    }
+
     /** Circled "i" for the About entry point. */
     val Info: ImageVector by lazy {
         ImageVector.Builder("Info", 24.dp, 24.dp, 24f, 24f).apply {

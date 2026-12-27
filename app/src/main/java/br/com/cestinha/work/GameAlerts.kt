@@ -20,6 +20,9 @@ import br.com.cestinha.CestinhaApp
 import br.com.cestinha.MainActivity
 import br.com.cestinha.R
 import br.com.cestinha.data.FavoritesStore
+import br.com.cestinha.data.WatchAlert
+import br.com.cestinha.data.WatchlistStore
+import br.com.cestinha.data.buildWatchAlerts
 import br.com.cestinha.data.GameAlert
 import br.com.cestinha.data.GameAlertKind
 import br.com.cestinha.data.buildGameAlerts
@@ -41,7 +44,8 @@ object GameAlertScheduler {
             workManager.cancelUniqueWork(UNIQUE)
             return
         }
-        val request = PeriodicWorkRequestBuilder<GameAlertWorker>(30, TimeUnit.MINUTES).build()
+        // 15 minutes is WorkManager's minimum period; reminders can lag that much under Doze.
+        val request = PeriodicWorkRequestBuilder<GameAlertWorker>(15, TimeUnit.MINUTES).build()
         workManager.enqueueUniquePeriodicWork(UNIQUE, ExistingPeriodicWorkPolicy.UPDATE, request)
     }
 }
@@ -49,22 +53,41 @@ object GameAlertScheduler {
 class GameAlertWorker(appContext: Context, params: WorkerParameters) : CoroutineWorker(appContext, params) {
     override suspend fun doWork(): Result {
         val ids = FavoritesStore.favoriteIds(applicationContext)
-        if (ids.isEmpty()) return Result.success()
-        val container = (applicationContext as? CestinhaApp)?.container ?: return Result.success()
-        return try {
-            val board = container.repository.scoreboard(nbaDay().format(DateTimeFormatter.BASIC_ISO_DATE))
-            val notified = FavoritesStore.notified(applicationContext)
-            val alerts = buildGameAlerts(board.data.games, ids, notified, Instant.now())
-            if (alerts.isNotEmpty()) {
-                GameAlertNotifier.notify(applicationContext, alerts)
-                FavoritesStore.markNotified(applicationContext, alerts.map(GameAlert::key))
+        val watchlist = WatchlistStore.read(applicationContext)
+        if (ids.isEmpty() && watchlist.isEmpty()) return Result.success()
+        var retry = false
+
+        // Watchlist reminders need no network: the game snapshot and reminder instant are stored.
+        try {
+            val watchAlerts = buildWatchAlerts(watchlist, WatchlistStore.notified(applicationContext), System.currentTimeMillis())
+            if (watchAlerts.isNotEmpty()) {
+                GameAlertNotifier.notifyWatch(applicationContext, watchAlerts)
+                WatchlistStore.markNotified(applicationContext, watchAlerts.map(WatchAlert::key))
             }
-            Result.success()
         } catch (error: CancellationException) {
             throw error
         } catch (_: Throwable) {
-            Result.retry()
+            retry = true
         }
+
+        if (ids.isNotEmpty()) {
+            val container = (applicationContext as? CestinhaApp)?.container
+            if (container == null) return if (retry) Result.retry() else Result.success()
+            try {
+                val board = container.repository.scoreboard(nbaDay().format(DateTimeFormatter.BASIC_ISO_DATE))
+                val notified = FavoritesStore.notified(applicationContext)
+                val alerts = buildGameAlerts(board.data.games, ids, notified, Instant.now())
+                if (alerts.isNotEmpty()) {
+                    GameAlertNotifier.notify(applicationContext, alerts)
+                    FavoritesStore.markNotified(applicationContext, alerts.map(GameAlert::key))
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Throwable) {
+                retry = true
+            }
+        }
+        return if (retry) Result.retry() else Result.success()
     }
 }
 
@@ -82,6 +105,44 @@ object GameAlertNotifier {
             val builder = NotificationCompat.Builder(context, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_stat_ball)
                 .setContentTitle(context.getString(if (alert.kind == GameAlertKind.GAME_DAY) R.string.alert_day_title else R.string.alert_final_title))
+                .setContentText(text)
+                .setStyle(NotificationCompat.BigTextStyle().bigText(text))
+                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                .setAutoCancel(true)
+                .setContentIntent(
+                    PendingIntent.getActivity(
+                        context,
+                        alert.key.hashCode(),
+                        Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                    )
+                )
+                .build()
+            try {
+                manager.notify(alert.key.hashCode(), builder)
+            } catch (_: SecurityException) {
+            }
+        }
+    }
+
+    fun notifyWatch(context: Context, alerts: List<WatchAlert>) {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+        ensureChannel(context)
+        val manager = NotificationManagerCompat.from(context)
+        val locale = context.resources.configuration.locales.takeIf { it.size() > 0 }?.get(0) ?: Locale.getDefault()
+        for (alert in alerts) {
+            val game = alert.game
+            val text = context.getString(
+                R.string.alert_day_body,
+                game.awayName,
+                game.homeName,
+                formatTipOff(Instant.ofEpochMilli(game.startEpochMs), locale),
+            )
+            val builder = NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_stat_ball)
+                .setContentTitle(context.getString(R.string.alert_watch_title))
                 .setContentText(text)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(text))
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)

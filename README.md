@@ -43,8 +43,13 @@ without a League Pass.
 - **Notícias:** ESPN headlines in their own tab, with images and relative time, opening in the
   browser. News never leaks into the other screens.
 - **Favorites:** star a team to mark it across the app. A **Favoritos primeiro** switch pins its
-  games first in Jogos and its tile first in Times. Local notifications fire on game day and on
-  the final score. Standings are never reordered, only starred.
+  games first in Jogos; the Times grid always lists favorites on top. Local notifications fire on
+  game day and on the final score. Standings are never reordered, only starred.
+- **Marcar pra assistir:** bookmark any upcoming game and pick when to be reminded (15 or 30
+  minutes, 1 h, 2 h before tip-off, or a clock time you choose). Reminders arrive as local
+  notifications, one per game and reminder.
+- **Ajustes (Settings):** language (PT/EN), theme (dark or light), default reminder lead for the
+  watchlist, notification status with a shortcut to the system settings, and the Sobre page.
 - **Destaques:** the top five individual performances across the day's finished games.
 - **Prime Video:** a small badge on Prime Video games (on cards, team schedules and game pages)
   plus a **Só Prime Video** filter on Jogos. Brazil's Prime package is not the US one, so the app
@@ -174,9 +179,15 @@ sem precisar de League Pass.
 - **Notícias:** manchetes da ESPN em uma aba própria, com imagem e tempo de publicação, abrindo
   no navegador. Notícia nunca aparece no meio das outras telas.
 - **Favoritos:** marque um time com a estrela para destacá-lo no app inteiro. O botão
-  **Favoritos primeiro** fixa os jogos dele no topo de Jogos e o card no topo de Times.
-  Notificações locais chegam no dia do jogo e no placar final. A classificação nunca é
-  reordenada, só marcada.
+  **Favoritos primeiro** fixa os jogos dele no topo de Jogos; a aba Times sempre lista os
+  favoritos no topo. Notificações locais chegam no dia do jogo e no placar final. A
+  classificação nunca é reordenada, só marcada.
+- **Marcar pra assistir:** marque qualquer jogo futuro e escolha quando avisar (15 ou 30 minutos,
+  1h, 2h antes ou um horário do relógio). Os lembretes chegam como notificação local, um por jogo
+  e por lembrete.
+- **Ajustes:** idioma (PT/EN), tema (escuro ou claro), antecedência padrão do lembrete de
+  "marcar pra assistir", status das notificações com atalho para os ajustes do sistema e a
+  página Sobre.
 - **Destaques:** as cinco melhores atuações individuais entre os jogos encerrados do dia.
 - **Prime Video:** um selo nos jogos do Prime Video (cards, agenda do time e página do jogo)
   além do filtro **Só Prime Video** em Jogos. O pacote brasileiro do Prime não é o mesmo dos EUA,

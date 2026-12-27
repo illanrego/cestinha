@@ -220,4 +220,21 @@
     <string name="favorites_title">Favorites</string>
     <string name="conference_other">Other</string>
     <string name="team_conference_location">%1$s · %2$s</string>
+    <string name="settings">Settings</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_light">Light</string>
+    <string name="settings_reminder_title">Watchlist: remind me before</string>
+    <string name="reminder_15">15 min before</string>
+    <string name="reminder_30">30 min before</string>
+    <string name="reminder_60">1h before</string>
+    <string name="reminder_120">2h before</string>
+    <string name="settings_about">About Cestinha</string>
+    <string name="watch_add">Add to watchlist</string>
+    <string name="watch_remove">Remove from watchlist</string>
+    <string name="watch_reminder">Remind: %1$s</string>
+    <string name="watch_reminder_dialog">When to remind?</string>
+    <string name="reminder_specific">Pick a time</string>
+    <string name="alert_watch_title">Watchlist reminder</string>
 </resources>

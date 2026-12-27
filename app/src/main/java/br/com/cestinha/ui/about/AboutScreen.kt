@@ -102,9 +102,7 @@ class AboutViewModel(
 @Composable
 fun AboutScreen(viewModel: AboutViewModel, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val update by viewModel.update.collectAsStateWithLifecycle()
-    val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
-    val notificationsOn = remember { NotificationManagerCompat.from(context).areNotificationsEnabled() }
     val versionName = BuildConfig.VERSION_NAME
     val versionCode = BuildConfig.VERSION_CODE
 
@@ -152,22 +150,6 @@ fun AboutScreen(viewModel: AboutViewModel, onBack: () -> Unit, modifier: Modifie
                         }
                         TextButton(onClick = viewModel::check) { Text(stringResource(R.string.update_check)) }
                     }
-                }
-            }
-
-            AboutCard(stringResource(R.string.notifications_section)) {
-                Text(
-                    stringResource(if (notificationsOn) R.string.notifications_on else R.string.notifications_off),
-                    color = if (notificationsOn) TextMuted else MaterialTheme.colorScheme.onSurface,
-                    fontSize = 14.sp,
-                )
-                if (!notificationsOn) {
-                    TextButton(onClick = {
-                        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                            .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                        runCatching { context.startActivity(intent) }
-                    }) { Text(stringResource(R.string.open_settings)) }
                 }
             }
 

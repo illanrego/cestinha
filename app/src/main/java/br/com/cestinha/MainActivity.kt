@@ -32,10 +32,13 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import br.com.cestinha.data.Team
+import br.com.cestinha.data.ThemeMode
 import br.com.cestinha.ui.FavoritesUiState
 import br.com.cestinha.ui.about.AboutScreen
 import br.com.cestinha.ui.about.AboutViewModel
 import br.com.cestinha.ui.LocalFavorites
+import br.com.cestinha.ui.LocalWatchlist
+import br.com.cestinha.ui.WatchUiState
 import br.com.cestinha.ui.components.AppIcons
 import br.com.cestinha.ui.game.GameScreen
 import br.com.cestinha.ui.game.GameViewModel
@@ -45,6 +48,7 @@ import br.com.cestinha.ui.news.NewsScreen
 import br.com.cestinha.ui.news.NewsViewModel
 import br.com.cestinha.ui.scoreboard.ScoreboardScreen
 import br.com.cestinha.ui.scoreboard.ScoreboardViewModel
+import br.com.cestinha.ui.settings.SettingsScreen
 import br.com.cestinha.ui.standings.BracketScreen
 import br.com.cestinha.ui.standings.BracketViewModel
 import br.com.cestinha.ui.standings.TabelaScreen
@@ -67,9 +71,11 @@ class MainActivity : AppCompatActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
         setContent {
-            CestinhaTheme {
+            val container = (application as CestinhaApp).container
+            val theme by container.settings.theme.collectAsStateWithLifecycle()
+            CestinhaTheme(light = theme == ThemeMode.LIGHT) {
                 val nav: AppNav = viewModel()
-                CestinhaContent(nav, (application as CestinhaApp).container)
+                CestinhaContent(nav, container)
             }
         }
     }
@@ -81,9 +87,12 @@ private fun CestinhaContent(nav: AppNav, container: AppContainer) {
     val stateHolder = rememberSaveableStateHolder()
     val favoriteIds by container.favorites.ids.collectAsStateWithLifecycle()
     val favoritesFirst by container.favorites.favoritesFirst.collectAsStateWithLifecycle()
+    val watchGames by container.watchlist.games.collectAsStateWithLifecycle()
+    val reminderLead by container.settings.reminderLead.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
-    LaunchedEffect(favoriteIds.isNotEmpty()) { GameAlertScheduler.sync(context, favoriteIds.isNotEmpty()) }
+    val alertsNeeded = favoriteIds.isNotEmpty() || watchGames.isNotEmpty()
+    LaunchedEffect(alertsNeeded) { GameAlertScheduler.sync(context, alertsNeeded) }
     val favoritesUi = FavoritesUiState(
         ids = favoriteIds,
         favoritesFirst = favoritesFirst,
@@ -97,7 +106,20 @@ private fun CestinhaContent(nav: AppNav, container: AppContainer) {
         },
         setFavoritesFirst = container.favorites::setFavoritesFirst,
     )
-    CompositionLocalProvider(LocalFavorites provides favoritesUi) {
+    val watchUi = WatchUiState(
+        games = watchGames,
+        reminderLead = reminderLead,
+        toggle = { game ->
+            val added = container.watchlist.toggle(game, reminderLead)
+            if (added && Build.VERSION.SDK_INT >= 33 &&
+                ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+            ) {
+                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        },
+        setReminder = { eventId, reminderAt -> container.watchlist.setReminder(eventId, reminderAt) },
+    )
+    CompositionLocalProvider(LocalFavorites provides favoritesUi, LocalWatchlist provides watchUi) {
     BackHandler(enabled = !nav.isRoot) { nav.pop() }
     stateHolder.SaveableStateProvider(entry.id) {
         when (val screen = entry.screen) {
@@ -115,7 +137,7 @@ private fun CestinhaContent(nav: AppNav, container: AppContainer) {
                             model.selectDay(date.format(DateTimeFormatter.BASIC_ISO_DATE))
                         },
                         onGame = { nav.push(Screen.Game(it)) },
-                        onAbout = { nav.push(Screen.About) },
+                        onSettings = { nav.push(Screen.Settings) },
                         modifier = Modifier.padding(padding),
                     )
                 }
@@ -154,6 +176,13 @@ private fun CestinhaContent(nav: AppNav, container: AppContainer) {
                 AboutViewModel(container.updateChecker)
             }
             AboutScreen(model, onBack = { nav.pop() })
+        }
+        Screen.Settings -> {
+            SettingsScreen(
+                settings = container.settings,
+                onBack = { nav.pop() },
+                onAbout = { nav.push(Screen.About) },
+            )
         }
         is Screen.Game -> {
             val model: GameViewModel = viewModel(viewModelStoreOwner = entry, key = "game-${entry.id}") { GameViewModel(container.repository, screen.eventId) }

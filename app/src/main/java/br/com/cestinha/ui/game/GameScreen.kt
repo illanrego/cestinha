@@ -27,10 +27,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +61,9 @@ import br.com.cestinha.data.PrimeBrazilGame
 import br.com.cestinha.data.isPrime
 import br.com.cestinha.data.isPrimeBrazil
 import br.com.cestinha.data.Leader
+import br.com.cestinha.data.WatchGame
+import br.com.cestinha.data.reminderAtClock
+import br.com.cestinha.data.reminderForLead
 import br.com.cestinha.data.PlayerLine
 import br.com.cestinha.data.TeamBoxscore
 import br.com.cestinha.data.TeamStats
@@ -62,6 +71,8 @@ import br.com.cestinha.data.visibleScore
 import br.com.cestinha.data.formatTipOff
 import br.com.cestinha.data.TeamInjuries
 import br.com.cestinha.data.winProbabilityPercentages
+import br.com.cestinha.ui.LocalWatchlist
+import br.com.cestinha.ui.WatchUiState
 import br.com.cestinha.ui.appLocale
 import br.com.cestinha.ui.scheduleDate
 import br.com.cestinha.ui.UiState
@@ -71,12 +82,16 @@ import br.com.cestinha.ui.components.SkeletonCards
 import br.com.cestinha.ui.components.StatusPill
 import br.com.cestinha.ui.components.TeamLogo
 import br.com.cestinha.ui.components.PrimeVideoBadge
+import br.com.cestinha.ui.components.WatchToggle
 import br.com.cestinha.ui.components.color
+import br.com.cestinha.ui.components.watchReminderText
+import br.com.cestinha.ui.theme.Accent
 import br.com.cestinha.ui.theme.Ground
 import br.com.cestinha.ui.theme.Hairline
 import br.com.cestinha.ui.theme.Surface
 import br.com.cestinha.ui.theme.SurfaceHigh
 import br.com.cestinha.ui.theme.TextMuted
+import java.time.Instant
 import java.time.ZoneId
 import kotlin.math.roundToInt
 
@@ -109,6 +124,7 @@ fun GameScreen(viewModel: GameViewModel, onBack: () -> Unit, modifier: Modifier 
 
 @Composable
 private fun DetailTopBar(game: Game?, onBack: () -> Unit) {
+    val watch = LocalWatchlist.current
     Row(
         Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -117,7 +133,9 @@ private fun DetailTopBar(game: Game?, onBack: () -> Unit) {
         Text(
             if (game == null) stringResource(R.string.game) else stringResource(R.string.game_matchup, game.away?.team?.abbreviation.orEmpty(), game.home?.team?.abbreviation.orEmpty()),
             style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.weight(1f),
         )
+        if (game != null && !game.status.isPost) WatchToggle(game, watch)
     }
 }
 
@@ -125,12 +143,15 @@ private fun DetailTopBar(game: Game?, onBack: () -> Unit) {
 @Composable
 private fun GameContent(detail: GameDetail, stale: Boolean, primeBrazil: List<PrimeBrazilGame>) {
     val game = detail.game
+    val watch = LocalWatchlist.current
+    val watchEntry = watch.entry(game.id)
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 20.dp, end = 20.dp, bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item { GameHero(game, stale) }
+        if (watchEntry != null && !game.status.isPost) item { WatchReminderRow(game, watchEntry, watch) }
         if (game.status.isPre) item { Pregame(game) }
         if (game.broadcasts.isNotEmpty() || game.isPrimeBrazil(primeBrazil)) item { BroadcastRow(game, primeBrazil) }
         if (game.status.isLive && detail.winProbabilityHome != null) item { WinProbability(detail) }
@@ -383,4 +404,76 @@ private fun Panel(content: @Composable androidx.compose.foundation.layout.Column
 @Composable
 private fun InfoLine(label: String, value: String) {
     Column { Text(label, color = TextMuted, fontSize = 12.sp); Text(value) }
+}
+
+@Composable
+private fun WatchReminderRow(game: Game, entry: WatchGame, watch: WatchUiState) {
+    val locale = appLocale()
+    var showDialog by remember { mutableStateOf(false) }
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(Surface).clickable { showDialog = true }.padding(14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            stringResource(R.string.watch_reminder, watchReminderText(entry.reminderAtEpochMs, locale)),
+            fontSize = 14.sp,
+            modifier = Modifier.weight(1f),
+        )
+        Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, tint = TextMuted)
+    }
+    if (showDialog) WatchReminderDialog(game, entry, watch, onDismiss = { showDialog = false })
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun WatchReminderDialog(game: Game, entry: WatchGame, watch: WatchUiState, onDismiss: () -> Unit) {
+    var pickTime by remember { mutableStateOf(false) }
+    val startMs = game.start.toEpochMilli()
+    if (pickTime) {
+        val current = Instant.ofEpochMilli(entry.reminderAtEpochMs).atZone(ZoneId.systemDefault())
+        val state = rememberTimePickerState(initialHour = current.hour, initialMinute = current.minute, is24Hour = true)
+        AlertDialog(
+            onDismissRequest = { pickTime = false },
+            title = { Text(stringResource(R.string.reminder_specific)) },
+            text = { TimePicker(state = state) },
+            confirmButton = {
+                TextButton(onClick = {
+                    watch.setReminder(game.id, reminderAtClock(startMs, state.hour, state.minute))
+                    pickTime = false
+                    onDismiss()
+                }) { Text(stringResource(R.string.confirm)) }
+            },
+            dismissButton = { TextButton(onClick = { pickTime = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+        return
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.watch_reminder_dialog)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                listOf(15 to R.string.reminder_15, 30 to R.string.reminder_30, 60 to R.string.reminder_60, 120 to R.string.reminder_120)
+                    .forEach { (minutes, res) ->
+                        val selected = entry.reminderAtEpochMs == reminderForLead(startMs, minutes)
+                        TextButton(
+                            onClick = {
+                                watch.setReminder(game.id, reminderForLead(startMs, minutes))
+                                onDismiss()
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                stringResource(res),
+                                color = if (selected) Accent else MaterialTheme.colorScheme.onSurface,
+                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                            )
+                        }
+                    }
+                TextButton(onClick = { pickTime = true }, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.reminder_specific))
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
 }

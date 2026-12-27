@@ -35,6 +35,8 @@ class AppContainer(app: Application) {
         .readTimeout(15, TimeUnit.SECONDS)
         .build()
     val favorites = br.com.cestinha.data.FavoritesStore(app)
+    val settings = br.com.cestinha.data.SettingsStore(app)
+    val watchlist = br.com.cestinha.data.WatchlistStore(app)
     val updateChecker = br.com.cestinha.data.UpdateChecker(client)
     private val bundledPrimeBrazil: String? = runCatching {
         app.resources.openRawResource(R.raw.prime_br_fallback).bufferedReader().use { it.readText() }

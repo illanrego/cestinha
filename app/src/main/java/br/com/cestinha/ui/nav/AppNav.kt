@@ -20,6 +20,7 @@ sealed interface Screen {
     data object Teams : Screen
     data object Bracket : Screen
     data object About : Screen
+    data object Settings : Screen
     data class Game(val eventId: String) : Screen
     data class TeamDetail(val abbreviation: String, val team: Team? = null) : Screen
 }
@@ -81,6 +82,7 @@ fun encodeScreen(screen: Screen): String = when (screen) {
         Screen.Teams -> "teams"
         Screen.Bracket -> "bracket"
         Screen.About -> "about"
+        Screen.Settings -> "settings"
         is Screen.Game -> "game:${screen.eventId}"
         is Screen.TeamDetail -> "team:${screen.abbreviation}"
     }
@@ -92,6 +94,7 @@ fun decodeScreen(value: String): Screen? = when {
         value == "teams" -> Screen.Teams
         value == "bracket" -> Screen.Bracket
         value == "about" -> Screen.About
+        value == "settings" -> Screen.Settings
         value.startsWith("game:") && value.substringAfter(':').isNotBlank() -> Screen.Game(value.substringAfter(':'))
         value.startsWith("team:") && value.substringAfter(':').isNotBlank() -> Screen.TeamDetail(value.substringAfter(':'))
         else -> null

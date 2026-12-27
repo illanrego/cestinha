@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -68,8 +69,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.os.LocaleListCompat
 import br.com.cestinha.R
 import br.com.cestinha.data.Game
 import br.com.cestinha.data.PlayerHighlight
@@ -87,6 +86,7 @@ import br.com.cestinha.data.filterPrimeGames
 import br.com.cestinha.data.prioritizeFavoriteGames
 import br.com.cestinha.ui.FavoritesUiState
 import br.com.cestinha.ui.LocalFavorites
+import br.com.cestinha.ui.LocalWatchlist
 import br.com.cestinha.ui.UiState
 import br.com.cestinha.ui.appLocale
 import br.com.cestinha.ui.dayMonth
@@ -99,6 +99,7 @@ import br.com.cestinha.ui.components.SkeletonCards
 import br.com.cestinha.ui.components.StatusPill
 import br.com.cestinha.ui.components.PrimeVideoBadge
 import br.com.cestinha.ui.components.TeamLogo
+import br.com.cestinha.ui.components.WatchToggle
 import br.com.cestinha.ui.components.color
 import br.com.cestinha.ui.theme.Accent
 import br.com.cestinha.ui.theme.Surface
@@ -114,7 +115,7 @@ fun ScoreboardScreen(
     selectedDate: LocalDate,
     onDateSelected: (LocalDate) -> Unit,
     onGame: (String) -> Unit,
-    onAbout: () -> Unit,
+    onSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -141,7 +142,7 @@ fun ScoreboardScreen(
         modifier = modifier.fillMaxSize(),
     ) {
         Column(Modifier.fillMaxSize()) {
-            ScoreboardHeader(selectedDate, today, onDateSelected, primeOnly, viewModel::togglePrimeOnly, onAbout)
+            ScoreboardHeader(selectedDate, today, onDateSelected, primeOnly, viewModel::togglePrimeOnly, onSettings)
             DataNotices(
                 stale = content?.stale == true,
                 staleAt = content?.staleAt,
@@ -188,17 +189,16 @@ private fun ScoreboardHeader(
     onDateSelected: (LocalDate) -> Unit,
     primeOnly: Boolean,
     onPrimeToggle: () -> Unit,
-    onAbout: () -> Unit,
+    onSettings: () -> Unit,
 ) {
     val locale = appLocale()
     var showPicker by remember { mutableStateOf(false) }
     Column(Modifier.padding(top = 16.dp, bottom = 8.dp)) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.games), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.weight(1f))
-            IconButton(onClick = onAbout, modifier = Modifier.size(48.dp)) {
-                Icon(AppIcons.Info, contentDescription = stringResource(R.string.about), tint = TextMuted)
+            IconButton(onClick = onSettings, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Filled.Settings, contentDescription = stringResource(R.string.settings), tint = TextMuted)
             }
-            LanguagePill(locale.language)
         }
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(
@@ -317,32 +317,6 @@ private fun FavoritesFirstChip(active: Boolean, onClick: () -> Unit, modifier: M
 }
 
 @Composable
-private fun LanguagePill(language: String) {
-    Row(Modifier.clip(CircleShape).background(Surface), verticalAlignment = Alignment.CenterVertically) {
-        LanguageChoice("PT", stringResource(if (language == "pt") R.string.portuguese else R.string.portuguese), language == "pt") {
-            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("pt-BR"))
-        }
-        Text(stringResource(R.string.language_separator), color = TextMuted)
-        LanguageChoice("EN", stringResource(R.string.english), language == "en") {
-            AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags("en"))
-        }
-    }
-}
-
-@Composable
-private fun LanguageChoice(label: String, accessibility: String, active: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier.size(48.dp).clickable(role = Role.Button, onClick = onClick).semantics {
-            contentDescription = accessibility
-            selected = active
-        },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(label, color = if (active) Accent else TextMuted, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
-    }
-}
-
-@Composable
 private fun PrimeFilterChip(active: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val state = stringResource(if (active) R.string.filter_on else R.string.filter_off)
     val description = stringResource(R.string.prime_video)
@@ -454,14 +428,18 @@ private fun HighlightsCard(highlights: List<PlayerHighlight>) {
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
 private fun GameCard(game: Game, stale: Boolean, favoriteIds: Set<String>, primeBrazil: List<PrimeBrazilGame>, onGame: (String) -> Unit) {
+    val watch = LocalWatchlist.current
     val shape = RoundedCornerShape(22.dp)
     Box(
         Modifier.fillMaxWidth().clip(shape).background(Surface).clickable { onGame(game.id) }.padding(18.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                StatusPill(game, stale)
-                if (game.isPrime(primeBrazil)) PrimeVideoBadge()
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                FlowRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    StatusPill(game, stale)
+                    if (game.isPrime(primeBrazil)) PrimeVideoBadge()
+                }
+                WatchToggle(game, watch)
             }
             game.away?.let { TeamRow(it.team, visibleScore(it, game.status), isMutedLoser(it, game.status), it.team.id in favoriteIds) }
             game.home?.let { TeamRow(it.team, visibleScore(it, game.status), isMutedLoser(it, game.status), it.team.id in favoriteIds) }

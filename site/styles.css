@@ -200,3 +200,8 @@ footer.site a { color: var(--text); text-decoration: none; border-bottom: 1px so
 @media (min-width: 941px) {
   .phone.phone-video { width: 310px; }
 }
+
+/* ---------- hero brand lockup ---------- */
+.hero-brand { display: flex; align-items: center; gap: 13px; margin-bottom: 16px; }
+.hero-brand img { width: 52px; height: 52px; border-radius: 14px; box-shadow: 0 12px 32px rgba(0, 0, 0, .35); }
+.hero-brand .wordmark { font-size: 27px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }

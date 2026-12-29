@@ -190,3 +190,13 @@ footer.site a { color: var(--text); text-decoration: none; border-bottom: 1px so
   .hero-grid { gap: 36px; }
   section { padding: 46px 0; }
 }
+
+/* ---------- demo video in the phone frame ---------- */
+.phone.phone-video { width: 300px; height: auto; padding: 10px; border-radius: 46px; }
+.demo-video {
+  display: block; width: 100%; height: auto; aspect-ratio: 720 / 1600;
+  border-radius: 36px; background: #000; cursor: pointer;
+}
+@media (min-width: 941px) {
+  .phone.phone-video { width: 310px; }
+}
